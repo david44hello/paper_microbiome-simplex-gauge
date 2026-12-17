@@ -1,0 +1,751 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,
+  pdftitle={Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism},
+  pdfauthor={Dave Goel}]{hyperref}
+
+\numberwithin{equation}{section}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheoremstyle{breakoq}
+  {6pt}{6pt}{\normalfont}{}{\bfseries}{.}{\newline}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{breakoq}
+\newtheorem{openquestion}{Open Question}[section]
+\newtheorem{conjecture}[openquestion]{Conjecture}
+
+\newcommand{\bR}{\mathbb{R}}
+\newcommand{\bQ}{\mathbb{Q}}
+\newcommand{\bE}{\mathbb{E}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\bfone}{\mathbf{1}}
+\newcommand{\bfzero}{\mathbf{0}}
+\newcommand{\bfp}{\mathbf{p}}
+\newcommand{\bfc}{\mathbf{c}}
+\newcommand{\bfd}{\mathbf{d}}
+\newcommand{\bfk}{\mathbf{k}}
+\newcommand{\bfu}{\mathbf{u}}
+\newcommand{\bfv}{\mathbf{v}}
+\newcommand{\bfw}{\mathbf{w}}
+\newcommand{\bfy}{\mathbf{y}}
+\newcommand{\bfbeta}{\boldsymbol{\beta}}
+\newcommand{\bfeta}{\boldsymbol{\eta}}
+\newcommand{\bflambda}{\boldsymbol{\lambda}}
+\newcommand{\bfmu}{\boldsymbol{\mu}}
+\newcommand{\bfnu}{\boldsymbol{\nu}}
+\newcommand{\bfsigma}{\boldsymbol{\sigma}}
+\newcommand{\bftheta}{\boldsymbol{\theta}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\range}{range}
+\DeclareMathOperator{\spanop}{span}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\OD}{OD}
+
+\title[Relative Abundances Cannot Distinguish Competition from Mutualism]{Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism}
+\author{Dave Goel}
+\subjclass[2020]{Primary 92D40; Secondary 34D23, 62K05, 90C05, 92D25}
+\keywords{generalized Lotka--Volterra, compositional microbiome data, projective gauge symmetry, Volterra--Goh stability, monoculture blindness, spike-in calibration, Farkas duality}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+In any $n$-species generalized Lotka--Volterra (gLV) system $\dot x_i = x_i(r_i + (Ax)_i)$ ($r \in \bR^n$), the $(n+1)$-parameter map $\tilde r = S_r r$, $\tilde A = S_r(\alpha A - r\bfc^\top)$ preserves all interior relative abundances and invasion signs of equilibria $x$ in the positive-denominator domain $\alpha + \bfc^\top x > 0$. When both normalized matrices $B$ and $\tilde B$ are Volterra--Goh diagonally stable, two-sided admissibility is automatic and gives a bijection of the $2^n$-state Linear Complementarity Problem (LCP) graph. For every $n \ge 2$, globally stable purely competitive and purely mutualistic systems share all $2^n - 1$ compositions, invasion signs, and monoculture carrying capacities $K_i$. Given the contrast ray, unique recovery of the scaled interaction matrix requires $m \ge n + 1$ full-rank spike-in communities (which suffices for all signs and is needed to guarantee sign recovery in the worst case), with $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$. Naive $\OD_{600}\times\text{16S}$ scaling fails pairwise gLV generically for $n \ge 3$, while projective fitting raises human-gut certified LCP $R^2$ by $+46.9$ to $+59.0\;\mathrm{pp}$ and rational Farkas duals certify incompatibility on protist and soil data. Selected theoretical results of this paper are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{Theorems 2.1, 2.2 and 2.3, Theorem 3.1, Theorem 3.2, Corollary 3.4, Theorems 4.1, 4.2 and 4.3 and Theorem 4.4(1), with the two matrix examples of Remark 2.4 and the six-species example of Section 2.1, are proved in Lean 4 from Lean's three standard axioms alone, checked with lake comparator using nanoda 0.4.32. The global asymptotic stability in Theorems 2.2(1) and 3.1(2) is proved for every solution that stays in the open face; Theorem 4.1 is proved at B = diag(w) and as a nonzero polynomial obstruction on a three-species block. Not formalized: the Gaussian tail bound of Theorem 4.4(2), the existence of solutions of the differential equations, and the density and full-measure form of Theorem 4.1; the empirical results are data analyses. Lean source: \url{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1/lean}}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+In bottom-up community-assembly experiments, subsets $S \subseteq [n]$ of a synthetic species pool are grown to steady state and modeled by the generalized Lotka--Volterra (gLV) equations,
+\begin{equation}\label{eq:glv}
+  \frac{dx_i}{dt} = x_i\left(r_i + \sum_{j=1}^n A_{ij} x_j\right), \qquad i \in [n] := \{1, \dots, n\},
+\end{equation}
+where $A_{ij} < 0$ denotes competition and $A_{ij} > 0$ denotes facilitation or mutualism. Assembly screens of this kind have been run on human gut bacteria~\cite{Ven18,Cla21}, soil bacteria~\cite{FHG17}, \emph{Drosophila} gut microbes~\cite{Gou18}, protists~\cite{Pen18}, phytoplankton~\cite{Ghe22}, and plants~\cite{Kue15}. In each case~\eqref{eq:glv} is fitted to the data, and the fit is used to infer interaction signs and to test for higher-order interactions (HOIs)~\cite{XAL17,MMA20,Skw23,DC23,DC24,GLL22}.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_overview_gauge_threshold.pdf}
+\caption{Projective gauge wall and minimal spike-in threshold for steady-state gLV assembly. \textbf{(a)}~Prior work~\cite{HS98,Jos20,Rem21,MWC19} left open whether compositions and monoculture carrying capacities separate globally stable competition from mutualism, as well as the sharp spike-in threshold $m^*$. \textbf{(b)}~Unidentifiability holds for $0 \le m \le n$ (Theorems~\ref{thm:gauge}--\ref{thm:converse}, \ref{thm:monoculture}), bias-invariant recovery of the scaled interaction matrix, and hence of every sign, holds from $m = n + 1$ full-rank communities, the number needed to guarantee sign recovery in the worst case (Theorem~\ref{thm:spikein}, Corollary~\ref{cor:maxvol}), and Theorems~\ref{thm:false-hoi}--\ref{thm:schur} separate $\OD_{600}\times\text{16S}$ distortion from pairwise incompatibility.}
+\label{fig:overview}
+\end{figure}
+
+The difficulty is that these experiments do not see absolute densities. Sequencing (16S rRNA or shotgun) reports only relative abundances $\bfp(S) = x(S)/\sum_{k \in S} x_k(S) \in \Delta_{n-1}$~\cite{Glo17}, and even these are scaled by unknown taxon efficiencies $w_j > 0$, via $p_j^{\mathrm{obs}}(S) \propto w_j x_j(S)$~\cite{MWC19,CW22}. Bulk optical density ($\OD_{600}$) sums the densities with scattering weights $\beta_k > 0$. Moreover, column shifts link Lotka--Volterra flows to replicator equations~\cite[Chapter~7]{HS98}, and simplex trajectories at fixed growth rates identify only the row differences $A_{ij} - A_{nj}$~\cite{Jos20,Rem21,Hua25,PV26}. For this reason experiments pair sequencing with $\OD_{600}$, flow cytometry, qPCR, or spike-ins to estimate absolute densities~\cite{Pro17,Van17,Ven18,Cla21,Gor26}.
+
+\subsection{Overview of Results}
+
+Section~\ref{sec:gauge} studies the $(n+1)$-parameter projective symmetry over all $2^n - 1$ subcommunities, for arbitrary $r \in \bR^n$; obligate cross-feeders are allowed ($r_i < 0$, Theorem~\ref{thm:gauge}). Two-sided admissibility is necessary and sufficient for a bijection on the $2^n$-state saturated LCP graph. It holds automatically whenever both matrices are Volterra--Goh diagonally stable (Theorem~\ref{thm:volterra}). Globally stable competitive and mutualistic twins exist for every $n \ge 2$. Theorem~\ref{thm:converse} proves the converse, and it pins down $\alpha > 0$ using any even-cardinality coexisting subset (Figure~\ref{fig:overview}, Table~\ref{tab:pillars}).
+
+Section~\ref{sec:calibration} proves that even measuring all $n$ monoculture carrying capacities $K_i$ can leave a nontrivial admissible ray joining globally stable competition to mutualism (Theorem~\ref{thm:monoculture}). Once the contrast ray $\Delta^{(w)}$ is fixed, unique recovery of the scaled interaction matrix needs $m \ge n + 1$ calibrated communities with $\rank(Q_{\cM}) = n + 1$; this suffices for all signs and is needed to guarantee sign recovery in the worst case (Theorem~\ref{thm:spikein}). Internal cellular or DNA spike-ins recover every sign $\sgn(A_{ij})$ independent of $(w_j, w_{\mathrm{sp}})$, with OLS error factor $\sigma_{\min}(Q_{\cM})^{-1}$ and maximum-volume bound $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$ (Corollary~\ref{cor:maxvol}).
+
+Section~\ref{sec:bias} computes an $n = 3$ consistency determinant proving that $\OD_{600}\times\text{16S}$ scaling contradicts pairwise gLV on a Zariski-open dense set whenever $\beta_k/w_k$ varies across a triple (Theorem~\ref{thm:false-hoi}). In contrast, the unregularized projective contrast kernel cancels $(w_j, \beta_k, N(S))$ identically (Theorem~\ref{thm:invariance}). Exact rational Farkas duals on $\Delta_{ii} \ge 1$ (Theorem~\ref{thm:farkas}) and the full-space Schur cross-replicate statistic $\Lambda_{\mathrm{cross}}(i,k)$ (Theorem~\ref{thm:schur}) test pairwise compatibility across both dense small-$n$ and sparse large-$n$ screens. Empirical audits of seven assembly atlases~\cite{Cla21,Ven18,Gou18,FHG17,Pen18,Ghe22,Kue15} and RefSeq annotations of the $25$ core gut strains follow in Sections~\ref{sec:empirical} and~\ref{sec:genomics}.
+
+\begin{table}[t!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Pillar} & \textbf{Core Theorem(s)} & \textbf{Sharp Guarantee / Empirical Finding} \\
+\midrule
+Projective gauge \& global twins & Theorems~\ref{thm:gauge}, \ref{thm:volterra}, \ref{thm:converse} & Exact $2^n$-state LCP bijection under two-sided admissibility; automatic from Volterra--Goh stability; globally stable 100\% competitive vs.\ 100\% mutualistic twins (and 10-strain gut surrogate twins matching $1{,}023$ subsets to $4.08\times 10^{-15}$). \\
+\addlinespace[3pt]
+Monoculture blindness \& spike-ins & Theorems~\ref{thm:monoculture}, \ref{thm:spikein}, Corollary~\ref{cor:maxvol} & All $n$ monoculture $K_i$ can leave a twin ray flipping all off-diagonal signs; exact threshold $m \ge n+1$, $\rank(Q_{\cM}) = n+1$ invariant to $(w_j, w_{\mathrm{sp}})$; max-volume floor $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$ ($15.45\times$--$21.4\times$ empirical gain). \\
+\addlinespace[3pt]
+Bias invariance \& Farkas / Schur tests & Theorems~\ref{thm:false-hoi}, \ref{thm:invariance}, \ref{thm:farkas}, \ref{thm:schur} & Naive $\OD_{600}\times\text{16S}$ generically fabricates false HOIs for $n \ge 3$; projective kernel cancels $(w_j, \beta_k, N(S))$; exact \texttt{0/1} rational Farkas duals ($t^*_{\bQ} = 8.53$ protists, $8.22$ soil) and full-space Schur spectral Rayleigh bound. \\
+\addlinespace[3pt]
+Cross-kingdom audit \& gut genomics & Sections~\ref{sec:empirical}--\ref{sec:genomics} & Common-certified LCP $R^2$ gain $+46.9$ to $+59.0\;\mathrm{pp}$ on human gut~\cite{Cla21}; common-feasible wins on $5/6$ non-protist atlases and $4/6$ protist temperatures; $3.33\times$ 16S copy-number range and butyrate hub enrichment ($p = 0.0377$). \\
+\bottomrule
+\end{tabularx}
+\vspace{4pt}
+\caption{Summary of the main algebraic, dynamical, statistical, and empirical results established in this paper.}
+\label{tab:pillars}
+\end{table}
+
+\subsection{Related Work}\label{subsec:related}
+
+Lotka--Volterra and replicator dynamics are linked by $x \mapsto x/(1 + \sum x_j)$~\cite[Chapter~7]{HS98}, and diagonal Lyapunov stability for gLV models was established by Goh, Logofet, and Takeuchi~\cite{Goh77,Log93,Tak96}. Longitudinal simplex trajectories fix only row differences $A_{ij} - A_{nj}$~\cite{Jos20,Rem21,Hua25,PV26}. Calibration by spike-ins, flow cytometry, or qPCR is treated in~\cite{Pro17,Van17,Gor26}, and multiplicative sequencing bias in~\cite{MWC19}. Related inference problems have been approached in several other ways: steady-state linear solvers~\cite{XAL17,MMA20}, combinatorial screens~\cite{FHG17,Ven18,Gou18,Cla21}, global epistasis~\cite{Skw23,DC23,DC24}, trajectory-level HOI flattening~\cite{CS26}, and absolute-space invasion graphs~\cite{SBS26}.
+
+\subsection{Notation and Steady-State Setup}\label{subsec:setup}
+
+Throughout, $r \in \bR^n$ denotes the intrinsic growth vector and $A \in \bR^{n \times n}$ denotes the gLV interaction matrix. Positive diagonal matrices $S_r = \diag(s_1, \dots, s_n) \succ 0$ and $D = \diag(d_1, \dots, d_n) \succ 0$ denote row scalings and Volterra--Goh Lyapunov weights, respectively, and $\alpha > 0$ denotes the gauge scale parameter. Measurement parameters are $\bfbeta = (\beta_1, \dots, \beta_n)^\top \in \bR_{>0}^n$ for $\OD_{600}$ optical scattering and $W = \diag(w_1, \dots, w_n) \succ 0$ for sequencing efficiency.
+
+For~\eqref{eq:glv}, an \emph{interior coexisting equilibrium} of a nonempty subset $S \subseteq [n]$ is a vector $x(S) \in \bR_{\ge 0}^n$ with $\supp(x(S)) = S$ satisfying $r_i + (Ax(S))_i = 0$ for every $i \in S$. Its total absolute biomass is $N(S) := \sum_{j \in S} x_j(S) > 0$, and its relative abundance vector is $\bfp(S) := x(S)/N(S) \in \Delta_{n-1}$. The \emph{invasion growth rate} of an absent species $\ell \notin S$ is $g_\ell(S) := r_\ell + (Ax(S))_\ell$. An equilibrium $x(S)$ is \emph{saturated} (uninvadable) if $g_\ell(S) \le 0$ for every $\ell \notin S$; equivalently, it solves the Linear Complementarity Problem $x \ge 0$, $-(r + Ax) \ge 0$, $x^\top(r + Ax) = 0$.
+
+When $r_i > 0$ for all $i \in [n]$, set $B_{ij} := -A_{ij}/r_i$. Then $B_{ij} > 0$ indicates inhibition/competition ($A_{ij} < 0$) and $B_{ij} < 0$ indicates facilitation/mutualism ($A_{ij} > 0$). Interior equilibria satisfy $B_{SS} x_S(S) = \bfone_S$, and normalized invasion rates satisfy $g_\ell(S)/r_\ell = 1 - (Bx(S))_\ell$. Let $\cG := \{\bfone \bfc^\top : \bfc \in \bR^n\} \subset \bR^{n \times n}$ be the rank-one gauge subspace, let $\cG^\perp := \{\Delta \in \bR^{n \times n} : \bfone^\top \Delta = \bfzero^\top\}$ be its Frobenius orthogonal complement, and let $\Pi_{\cG^\perp}(B) := (I_n - \frac{1}{n}\bfone\bfone^\top) B$ be the orthogonal projection onto $\cG^\perp$.
+
+\section{Projective Rank-One Gauge Group and Globally Stable Twins}\label{sec:gauge}
+
+On the positive-denominator domain $\cD_{\alpha,\bfc}$ defined below, the steady-state equilibria and invasion signs of~\eqref{eq:glv} are invariant under an $(n+1)$-parameter projective transformation on the interaction matrix.
+
+\begin{theorem}[Projective rank-one gauge transformation for arbitrary $r \in \bR^n$]\label{thm:gauge}
+Let $(r, A) \in \bR^n \times \bR^{n \times n}$ be any $n$-species gLV system, allowing obligate cross-feeders ($r_i < 0$) or neutral taxa ($r_i = 0$). For any $\alpha > 0$, positive diagonal $S_r = \diag(s_1, \dots, s_n) \succ 0$, and covector $\bfc \in \bR^n$, set
+\begin{equation}\label{eq:gauge-def}
+  \tilde r := S_r r, \qquad \tilde A := S_r\bigl(\alpha A - r \bfc^\top\bigr).
+\end{equation}
+When $r_i > 0$ for all $i$, the normalized matrix transforms as $\tilde B = \alpha B + \bfone \bfc^\top$, independently of $S_r$. Define the relatively open positive-denominator domains in $\bR_{\ge 0}^n$,
+\[
+  \cD_{\alpha,\bfc} := \{x \in \bR_{\ge 0}^n : \alpha + \bfc^\top x > 0\}, \qquad
+  \widetilde{\cD}_{\bfc} := \{\tilde x \in \bR_{\ge 0}^n : 1 - \bfc^\top \tilde x > 0\}.
+\]
+Then $\Phi_{\alpha,\bfc}(x) := x / (\alpha + \bfc^\top x)$ is a bijection $\cD_{\alpha,\bfc} \leftrightarrow \widetilde{\cD}_{\bfc}$ with inverse $\Phi_{\alpha,\bfc}^{-1}(\tilde x) = \alpha \tilde x / (1 - \bfc^\top \tilde x)$, and:
+\begin{enumerate}
+  \item For every $x \in \cD_{\alpha,\bfc}$,
+  \[
+    \tilde r + \tilde A\,\Phi_{\alpha,\bfc}(x) = \frac{\alpha}{\alpha + \bfc^\top x}\,S_r(r + Ax).
+  \]
+  \item Every equilibrium $x(S) \in \cD_{\alpha,\bfc}$ of $(r, A)$ maps to an equilibrium $\tilde x(S) := \Phi_{\alpha,\bfc}(x(S)) \in \widetilde{\cD}_{\bfc}$ of $(\tilde r, \tilde A)$. The two equilibria have the same support $S$ and identical relative abundances $\tilde{\bfp}(S) \equiv \bfp(S)$, and the invasion rates are positively rescaled, $\tilde g_\ell(S) = \frac{\alpha s_\ell}{\alpha + \bfc^\top x(S)} g_\ell(S)$, so that $\sgn(\tilde g_\ell(S)) \equiv \sgn(g_\ell(S))$ for all $\ell \notin S$. Moreover, $\Phi_{\alpha,\bfc}$ induces an exact bijection between all equilibria and all saturated LCP equilibria of $(r, A)$ and $(\tilde r, \tilde A)$, across all $2^n - 1$ subsets, if and only if two-sided admissibility holds. This means that every equilibrium $x(S)$ of $(r, A)$ lies in $\cD_{\alpha,\bfc}$, that is, $\alpha + \bfc^\top x(S) > 0$, and that every equilibrium $\tilde x(S)$ of $(\tilde r, \tilde A)$ lies in $\widetilde{\cD}_{\bfc}$, that is, $1 - \bfc^\top \tilde x(S) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Put $\tilde x = \Phi_{\alpha,\bfc}(x)$. Substituting into $1 - \bfc^\top \tilde x$ gives $\alpha/(\alpha + \bfc^\top x) > 0$, so $\Phi_{\alpha,\bfc} : \cD_{\alpha,\bfc} \leftrightarrow \widetilde{\cD}_{\bfc}$ is a bijection, with inverse $\alpha \tilde x/(1 - \bfc^\top \tilde x)$. For~(1), direct algebra gives
+\[
+  \tilde r + \tilde A\,\Phi_{\alpha,\bfc}(x)
+  = S_r r + \frac{S_r(\alpha Ax - r(\bfc^\top x))}{\alpha + \bfc^\top x}
+  = \frac{\alpha}{\alpha + \bfc^\top x}\,S_r(r + Ax).
+\]
+Here $\alpha > 0$, $s_i > 0$, and $\alpha + \bfc^\top x > 0$. So the zeros on $S$, the invasion signs off $S$, and the simplex proportions are all preserved on $\cD_{\alpha,\bfc}$. For the reverse direction in~(2), apply the inverse parameters $(\alpha^{-1}, S_r^{-1}, -\alpha^{-1}\bfc)$ on $\widetilde{\cD}_{\bfc}$. They send every equilibrium $\tilde x(S) \in \widetilde{\cD}_{\bfc}$ back to a unique equilibrium of $(r, A)$ in $\cD_{\alpha,\bfc}$, with the same saturation status. Finally, an equilibrium outside $\cD_{\alpha,\bfc}$ or $\widetilde{\cD}_{\bfc}$ is lost, or newly created, across the blow-up hyperplane. This is why two-sided admissibility is needed.
+\end{proof}
+
+Checking admissibility subset by subset would be tedious. Volterra--Goh diagonal stability makes it unnecessary: when both systems are diagonally stable, it rules out projective blow-up on every feasible subset at once.
+
+\begin{theorem}[Automatic two-sided admissibility and globally stable competition--mutualism twins]\label{thm:volterra}
+Assume $r_i > 0$ for all $i \in [n]$ and put $B_{ij} = -A_{ij}/r_i$.
+\begin{enumerate}
+  \item Suppose $\tilde B = \alpha B + \bfone \bfc^\top$ ($\alpha \in \bR \setminus \{0\}$) is Volterra--Goh diagonally stable, meaning $D\tilde B + \tilde B^\top D \succ 0$ for some diagonal $D \succ 0$. Then $\alpha + \bfc^\top x(S) > 0$ holds on every subset $S \subseteq [n]$ carrying a positive equilibrium $x(S) > 0$ of $B$. In particular, if both $B$ and $\tilde B$ are Volterra--Goh diagonally stable (possibly with distinct $D_1, D_2 \succ 0$) and $\alpha > 0$, then two-sided admissibility holds automatically: $\Phi_{\alpha,\bfc}$ is a bijection of the $2^n$-state saturated LCP assembly graph, and every equilibrium $\tilde x(S) = \Phi_{\alpha,\bfc}(x(S))$ is globally asymptotically stable on $\bR_{>0}^S$.
+  \item For every $n \ge 2$, $\gamma > 0$, and $0 < \mu < 1/n$, take $r = \bfone_n$ and $\bfc := -(\gamma + \mu)\bfone_n$. The competitive matrix $B_{\mathrm{comp}} := I_n + \gamma\bfone\bfone^\top$ has $A_{ij} = -\gamma < 0$ for $i \neq j$. Its shift $\tilde B_{\mathrm{mut}} := B_{\mathrm{comp}} + \bfone \bfc^\top = I_n - \mu\bfone\bfone^\top$ is mutualistic, with $\tilde A_{ij} = +\mu > 0$ for $i \neq j$. Both matrices are strictly Volterra--Goh diagonally stable with $D = I_n$, since their minimum eigenvalues are $1$ and $1 - n\mu > 0$. Yet they share the exact compositions $\bfp(S) = |S|^{-1}\bfone_S$, the invasion signs, and the saturated LCP graphs on all $2^n - 1$ subsets.
+  \item For any fixed $D \succ 0$, the diagonally stable gauge slice $\{(\alpha, \bfc) \in \bR_{>0} \times \bR^n : D(\alpha B + \bfone \bfc^\top) + (\alpha B + \bfone \bfc^\top)^\top D \succ 0\}$ is an open convex linear matrix inequality (LMI) cone.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), fix a subset $S$ that carries a positive equilibrium. Every principal submatrix of a positive-definite matrix is positive-definite, so $D_S \tilde B_{SS} + \tilde B_{SS}^\top D_S \succ 0$. Now evaluate this form at $x_S(S) > 0$ and use $B_{SS} x_S(S) = \bfone_S$:
+\[
+  0 < x_S(S)^\top D_S \tilde B_{SS} x_S(S)
+  = x_S(S)^\top D_S\bigl(\alpha \bfone_S + (\bfc^\top x(S))\bfone_S\bigr)
+  = \bigl(\alpha + \bfc^\top x(S)\bigr) \sum_{i \in S} d_i x_i(S).
+\]
+The sum on the right is positive, hence $\alpha + \bfc^\top x(S) > 0$. If $B$ is also Volterra--Goh diagonally stable, the same calculation applies to the inverse shift $B = \alpha^{-1}\tilde B + \bfone(-\alpha^{-1}\bfc)^\top$. It gives $\alpha^{-1}(1 - \bfc^\top \tilde x(S)) > 0$, and so $1 - \bfc^\top \tilde x(S) > 0$. Two-sided admissibility now follows from Theorem~\ref{thm:gauge}(2). For global asymptotic stability on $\bR_{>0}^S$, use Goh's Lyapunov function $V(y) = \sum_{i \in S} (d_i/\tilde r_i)(y_i - \tilde x_i - \tilde x_i \ln(y_i/\tilde x_i))$~\cite{Goh77}.
+
+Parts~(2) and~(3) are direct. The eigenvalues of $B_{\mathrm{comp}}$ and $\tilde B_{\mathrm{mut}}$ are $\{1, 1 + n\gamma\}$ and $\{1, 1 - n\mu\}$, and the LMI in~(3) is linear in $(\alpha, \bfc)$.
+\end{proof}
+
+Once the observed compositions pin down the contrast direction up to scale, no normalized matrix outside the projective gauge orbit can realize the same compositions.
+
+\begin{theorem}[Completeness converse and even-subset sign lock]\label{thm:converse}
+Assume $r_i > 0$ for all $i \in [n]$, let $B \notin \cG$ (so $\Pi_{\cG^\perp}(B) \neq 0$), and let $\cF \subseteq 2^{[n]}$ be a family of observed coexisting subsets whose exact compositions $\{\bfp(S)\}_{S \in \cF}$ are realized by $B$ with $N(S) > 0$. Define the linear compositional-contrast operator $\cL_{\cF} : \cG^\perp \to \bR^M$ by
+\begin{equation}\label{eq:contrast-op}
+  \bigl(\cL_{\cF}(\Delta)\bigr)_{(S,i)} := (\Delta\bfp(S))_i - \frac{1}{|S|}\sum_{k \in S} (\Delta\bfp(S))_k \qquad (\forall S \in \cF,\; |S| \ge 2,\; i \in S).
+\end{equation}
+If $\dim\ker(\cL_{\cF}) = 1$, so that $\ker(\cL_{\cF}) = \bR\cdot \Pi_{\cG^\perp}(B)$, then:
+\begin{enumerate}
+  \item A matrix $\tilde B \notin \cG$ realizes the same compositions $\{\bfp(S)\}_{S \in \cF}$ with positive biomasses $\tilde N(S) > 0$ if and only if $\tilde B = \alpha B + \bfone \bfc^\top$ for some $\alpha \in \bR \setminus \{0\}$ and $\bfc \in \bR^n$ obeying $\alpha/N(S) + \bfc^\top \bfp(S) > 0$ for all $S \in \cF$.
+  \item In addition, $\alpha > 0$ is uniquely forced if either (a) $\tilde B$ matches at least one nonzero invasion sign $\sgn(g_\ell(S)) \neq 0$, or (b) both $B$ and $\tilde B$ are Volterra--Goh diagonally stable (possibly with distinct $D_1, D_2 \succ 0$) and at least one even-cardinality subset $S \in \cF$ (for example, a coexisting pair $|S| = 2$) has a positive equilibrium $x(S) > 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(1), note first that $\Pi_{\cG^\perp}(B)$ is a nonzero element of $\ker(\cL_{\cF})$, so $\dim\ker(\cL_{\cF}) = 1$ forces $\ker(\cL_{\cF}) = \bR \cdot \Pi_{\cG^\perp}(B)$. Now let $\tilde B$ realize the same compositions, and decompose $\tilde B = \tilde \Delta + \bfone \tilde{\bfv}^\top$ with $\tilde \Delta \in \cG^\perp$. Subtracting the $S$-average from $(\tilde B \bfp(S))_i = 1/\tilde N(S)$ removes both the constant right-hand side and the rank-one part, and leaves $\cL_{\cF}(\tilde \Delta) = \bfzero$. Therefore $\tilde \Delta = \alpha \Pi_{\cG^\perp}(B)$ for some $\alpha$, and $\alpha \neq 0$ because $\tilde B \notin \cG$. Hence $\tilde B = \alpha B + \bfone \bfc^\top$, with $1/\tilde N(S) = \alpha/N(S) + \bfc^\top \bfp(S) > 0$.
+
+For~(2a), the invasion rates of the two systems are related by
+\[
+  \tilde g_\ell(S)/\tilde r_\ell = \frac{\alpha/N(S)}{\alpha/N(S) + \bfc^\top \bfp(S)}(g_\ell(S)/r_\ell).
+\]
+The denominator is positive by~(1), so a matching nonzero invasion sign forces $\alpha > 0$. For~(2b), take an even-cardinality feasible subset $S \in \cF$. Theorem~\ref{thm:volterra}(1) gives $\alpha + \bfc^\top x(S) > 0$, and the Matrix Determinant Lemma yields
+\[
+  \det(\tilde B_{SS})
+  = \det\bigl(\alpha B_{SS} + \bfone_S \bfc_S^\top\bigr)
+  = \alpha^{|S|-1}\,\det(B_{SS})\,\bigl(\alpha + \bfc^\top x(S)\bigr).
+\]
+Every Volterra--Goh diagonally stable matrix is a $P$-matrix, so both determinants are positive: $\det(B_{SS}) > 0$ and $\det(\tilde B_{SS}) > 0$. The display then forces $\alpha^{|S|-1} > 0$, and since $|S| - 1$ is odd, $\alpha > 0$.
+\end{proof}
+
+\begin{remark}[Necessity of $B \notin \cG$; scope of the even-cardinality hypothesis]
+The hypothesis $B \notin \cG$ is sharp. For $n = 2$, $B = \bfone\bfone^\top \in \cG$ realizes $\bfp(\{1,2\}) = (1/2, 1/2)$ with $\dim\ker(\cL_{\cF}) = 1$; here $\Pi_{\cG^\perp}(B) = 0$, and $\tilde B = I_2 \notin \cG$ reproduces the same composition outside $\alpha B + \cG$. The even-cardinality hypothesis in~(2b) is a sufficient condition, not a sharp one: it is what the determinant argument needs, since for odd $|S|$ the factor $\alpha^{|S|-1}$ is positive whatever the sign of $\alpha$. The next example shows only that two-matrix Volterra--Goh stability alone, with no shared coexisting subset of size at least two, does not force $\alpha > 0$. For $n = 2$ with no coexisting pair, $B = \bigl(\begin{smallmatrix} 1 & 2 \\ 0 & 1 \end{smallmatrix}\bigr)$ ($D_1 = \diag(1,5)$) and $\tilde B = -B + \bfone(3, 5/2) = \bigl(\begin{smallmatrix} 2 & 1/2 \\ 3 & 3/2 \end{smallmatrix}\bigr)$ ($\alpha = -1$, $D_2 = \diag(3,1)$) are both strictly diagonally stable over $\bQ$. This example lies outside Theorem~\ref{thm:converse}: with only singleton subsets observed, $\ker(\cL_{\cF}) = \cG^\perp$ has dimension $2$.
+\end{remark}
+
+\subsection{Exact Rational Checks and Stabilized Gut Surrogate Twins}\label{subsec:twins-verify}
+
+Theorems~\ref{thm:gauge}--\ref{thm:converse} and Theorem~\ref{thm:monoculture} were checked in exact arithmetic over $\bQ$ with no floating-point rounding. At $n = 6$, the ray of Theorem~\ref{thm:monoculture} at $\alpha = 7/5$ connects an all-competitive system ($A_{ij} = -0.25$) to an all-mutualistic twin ($A_{ij} = +0.15$). Both pass rational Sylvester diagonal positive-definiteness (minimum eigenvalues $1.00$ and $0.50$), match all $6/6$ monoculture carrying capacities ($K_i = 4/5$) with \texttt{0/1} error, match all $63/63$ compositions to \texttt{0/1}, and share all $186/186$ invasion signs. On a $4$-species obligate cross-feeding model ($r_i < 0$), Theorem~\ref{thm:gauge} twins match all $8/8$ feasible compositions to \texttt{0/1} and all $14/14$ invasion signs.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_monoculture_and_gut_twins.pdf}
+\caption{Globally stable competition--mutualism twins. \textbf{(a)}~Monoculture-preserving ray $\tilde B(\alpha)$ of Theorem~\ref{thm:monoculture} for the six-species matrix $B = \frac{3}{4}\diag(\bfk) + \frac{1}{4}\bfone\bfk^\top$, $k_j = 1/K_j$, $(K_1, \dots, K_6) = (1, 1.1, 0.9, 1.2, 0.95, 1.05)$, with $\lambda_{\min}(\alpha)$ the smallest eigenvalue of the symmetric part of $\diag(K_1, \dots, K_6)\,\tilde B(\alpha)$: for $4/3 < \alpha < \alpha_* \approx 1.60$ (where $\lambda_{\min}(\alpha_*) = 0$), every off-diagonal interaction is positive while $\lambda_{\min}(\alpha) > 0$, all $6$ carrying capacities $K_i$, and all $63$ compositions agree to $2.2 \times 10^{-16}$. \textbf{(b)}~Convex LMI twins on the stabilized 10-strain gut surrogate~\cite{Cla21}: a 100\% competitive twin ($90/90$ negative) and a majority-mutualistic twin ($47/90 = 52.2\%$ positive) agree across $1{,}023/1{,}023$ model subsets ($\le 4.08 \times 10^{-15}$) and $5{,}110/5{,}110$ invasion signs.}
+\label{fig:twins}
+\end{figure}
+
+To gauge orbit width on empirical interaction structure, $\hat\Delta$ was fitted to the ten most frequent gut strains in Clark et al.~\cite{Cla21} (\emph{B.\ adolescentis}, \emph{A.\ caccae}, \emph{C.\ comes}, \emph{C.\ asparagiforme}, \emph{E.\ rectale}, \emph{B.\ cellulosilyticus}, \emph{B.\ pseudocatenulatum}, \emph{D.\ formicigenerans}, \emph{B.\ ovatus}, and \emph{D.\ longicatena}). Because the unshifted fit admits no Volterra--Goh stable lift, adding $0.2 I_{10}$ gives a diagonally stabilized surrogate contrast $\hat\Delta_{\mathrm{stab}} := \Pi_{\cG^\perp}(\hat\Delta + 0.2 I_{10})$ (the first feasible point on the tested grid, not claimed minimal). Optimizing inside the convex LMI cone of Theorem~\ref{thm:volterra}(3) gives two globally asymptotically stable surrogate networks (Figure~\ref{fig:twins}(b)): a $100.0\%$ competitive twin ($90/90$ off-diagonal entries $A_{ij} < 0$, minimum Lyapunov eigenvalue $+0.1475$) and a $52.2\%$ mutualistic twin ($47/90$ off-diagonal entries $A_{ij} > 0$, minimum Lyapunov eigenvalue $+0.0500$). Across all $1{,}023/1{,}023$ ($2^{10} - 1$) model subcommunities, their compositions agree to $\max \|\bfp_{\mathrm{comp}}(S) - \bfp_{\mathrm{mut}}(S)\|_\infty = 4.08 \times 10^{-15}$ on CPU ($4.72\times 10^{-15}$--$5.05\times 10^{-15}$ across BLAS backends; $4.44 \times 10^{-16}$ in GPU float64 runs), and all $5{,}110/5{,}110$ ($100.00\%$) model invasion signs agree.
+
+\section{Monoculture Blindness and Sharp Internal Spike-In Thresholds}\label{sec:calibration}
+
+Measuring all $n$ monoculture carrying capacities $K_1, \dots, K_n$ might seem sufficient to fix the absolute density scale and break the projective gauge. The next theorem proves that it is not.
+
+\begin{theorem}[Monoculture blindness]\label{thm:monoculture}
+Assume $r_i > 0$ for all $i \in [n]$, $B \notin \cG$ (so $B \neq \bfone \bfk^\top$), and $K_i = 1/B_{ii} > 0$ for all $i \in [n]$. Consider the projective ray
+\begin{equation}\label{eq:mono-ray}
+  \tilde B(\alpha) := \alpha B + (1 - \alpha)\,\bfone \bfk^\top, \qquad k_j := \frac{1}{K_j} = B_{jj}, \qquad \alpha > 0,
+\end{equation}
+which is nonconstant in $\alpha > 0$. Let $I_{\mathrm{adm}}(B) \subseteq \bR_{>0}$ be the set of parameters $\alpha > 0$ on which two-sided admissibility holds ($\alpha + (1-\alpha)\bfk^\top x(S) > 0$ for every equilibrium of $B$ and $1 - (1-\alpha)\bfk^\top \tilde x(S) > 0$ for every equilibrium of $\tilde B(\alpha)$). It always contains $\alpha = 1$, and without further hypotheses it can reduce to $\{1\}$. Every $\alpha \in I_{\mathrm{adm}}(B)$ preserves all coexisting compositions, all invasion signs, the full $2^n$-state saturated LCP assembly graph, and all $n$ exact monoculture carrying capacities $K_1, \dots, K_n$.
+\begin{enumerate}
+  \item Call a nonempty subset $S \subseteq [n]$ coexisting for $B$ if $B_{SS} x = \bfone_S$ has a positive solution $x > 0$. If $B_{SS}$ is nonsingular on every coexisting subset, then $I_{\mathrm{adm}}(B)$ contains a nontrivial one-sided interval $[1, 1 + \varepsilon)$ for some $\varepsilon > 0$. If every nonempty principal submatrix $B_{SS}$ ($\emptyset \neq S \subseteq [n]$) is nonsingular with a nondegenerate solution ($(B_{SS}^{-1}\bfone_S)_i \neq 0$ for all $i \in S$), then $I_{\mathrm{adm}}(B)$ contains a two-sided open interval $(1 - \varepsilon, 1 + \varepsilon)$ around $1$ for some $\varepsilon > 0$.
+  \item Let $n \ge 2$ and take unit growth rates $r = \tilde r = \bfone_n$. For $B_{\mathrm{comp}} = I_n + \gamma\bfone\bfone^\top$ ($\gamma > 0$), the open interval $\bigl(1+\gamma,\, \frac{n(1+\gamma)}{n-1}\bigr) \subset I_{\mathrm{adm}}(B_{\mathrm{comp}})$ flips every off-diagonal interaction from strict competition ($A_{ij} = -\gamma < 0$) to strict mutualism ($\tilde A_{ij} = \alpha - 1 - \gamma > 0$) while preserving global Volterra--Goh asymptotic stability, all $2^n - 1$ compositions, all invasion signs, the entire saturated LCP assembly graph, and all $n$ exact monoculture carrying capacities $K_i = (1+\gamma)^{-1}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $B \notin \cG$, the difference $B - \bfone \bfk^\top$ is nonzero. So $\alpha \mapsto \tilde B(\alpha)$ is nonconstant on $\alpha > 0$, while the diagonal $\tilde B(\alpha)_{ii} = B_{ii} = 1/K_i$ stays fixed for every $\alpha$. This is why the monocultures cannot see the ray.
+
+For~(1), take $\alpha > 1$ and an equilibrium $\tilde x(S) > 0$ of $\tilde B(\alpha)$. Since $k_j = 1/K_j > 0$,
+\[
+  1 - (1-\alpha)\bfk^\top \tilde x(S) = 1 + (\alpha - 1)\bfk^\top \tilde x(S) > 1 > 0,
+\]
+so the second admissibility condition holds for free. For the first one, nonsingularity of $B_{SS}$ on every coexisting subset implies that $B$ has finitely many equilibria $x(S)$. Hence $\alpha + (1-\alpha)\bfk^\top x(S) > 0$ holds on $[1, 1+\varepsilon)$ for small $\varepsilon > 0$. Singular infeasible blocks behave differently. For $B = \bigl(\begin{smallmatrix} 1 & -1 \\ -1 & 1 \end{smallmatrix}\bigr)$, spurious equilibria $\tilde x = (1,1)/(2-2\alpha)$ appear for $\alpha < 1$, which gives $I_{\mathrm{adm}}(B) = [1, \infty)$ with no left neighborhood. Now assume that every nonempty principal block $B_{SS}$ is nonsingular and that $(B_{SS}^{-1}\bfone_S)_i \neq 0$ for all $i \in S$. The map $\alpha \mapsto \tilde B(\alpha)_{SS}^{-1}\bfone_S$ is continuous on all $2^n - 1$ subsets. So on $(1-\varepsilon, 1+\varepsilon)$ every block stays nonsingular, its solution entries stay nonzero, and the admissibility denominators stay positive. Theorem~\ref{thm:gauge}(2) then gives full invariance.
+
+For~(2), the matrix $\tilde B(\alpha) = \alpha I_n - (\alpha - 1 - \gamma)\bfone\bfone^\top$ has smallest eigenvalue $n(1+\gamma) - (n-1)\alpha$, and this stays positive whenever $\alpha < n(1+\gamma)/(n-1)$. Global stability and two-sided admissibility on all $2^n - 1$ subsets then follow from Theorem~\ref{thm:volterra}(1). Off-diagonal signs need not flip for every matrix $B$. For $B = \bigl(\begin{smallmatrix} 1 & 2 \\ 2 & 1 \end{smallmatrix}\bigr)$, the off-diagonal entries stay $1 + \alpha > 0$ for every $\alpha > 0$.
+\end{proof}
+
+Nonconstancy of the ambient ray does not by itself give a nontrivial admissible interval. For $B$ with rows $(1,-3,2)$, $(-1,1,0)$, $(0,-1,1)$ and $r = \bfone$, one has $B\bfone = \bfzero$ and $B(1,2,3)^\top = \bfone$, so $B \notin \cG$ and $x = (1,2,3)^\top + t\bfone$ ($t > -1$) are coexisting equilibria on $[3]$. For $\alpha > 1$ the denominator $\alpha + (1-\alpha)(6+3t)$ is negative for large $t$; for $0 < \alpha < 1$, $\tilde x = \bfone/(3(1-\alpha))$ is an equilibrium of $\tilde B(\alpha)$ with $1 - (1-\alpha)\bfk^\top\tilde x = 0$. Hence $I_{\mathrm{adm}}(B) = \{1\}$; here $B_{SS}$ is singular on the coexisting subset $S = [3]$, so part~(1) does not apply.
+
+So, whenever $I_{\mathrm{adm}}(B)$ is a nontrivial interval (for instance under the hypotheses of Theorem~\ref{thm:monoculture}(1)), the monocultures leave one scalar degree of freedom. To pin it down, at least one calibrated polyculture must be added. Internal cellular or DNA spike-ins do this without knowing $w_j$ or $w_{\mathrm{sp}}$.
+
+\begin{theorem}[Augmented $m \ge n+1$ spike-in calibration threshold and OLS error law]\label{thm:spikein}
+Assume $r_i > 0$ for all $i \in [n]$, and suppose the contrast ray $\Delta^{(w)} = \Pi_{\cG^\perp}(B W^{-1}) \in \cG^\perp \setminus \{0\}$ is known up to positive scale and fixed by a canonical normalization (such as $\|\Delta^{(w)}\|_F = \sqrt{n}$ or $\tr(\Delta^{(w)}) = n$). Add an internal cellular or DNA spike-in of known abundance $x_{\mathrm{sp}} > 0$ and unknown sequencing efficiency $w_{\mathrm{sp}} > 0$ to a calibration subset $\cM = \{S_1, \dots, S_m\} \subseteq \cF$, recording
+\begin{equation}\label{eq:spikein-meas}
+  \widehat{N}_{\mathrm{sp}}(S) := x_{\mathrm{sp}}\frac{\sum_{j \in S} R_j(S)}{R_{\mathrm{sp}}(S)} = \frac{1}{w_{\mathrm{sp}}} N_{\mathrm{obs}}(S), \qquad
+  y_S := \frac{1}{\widehat{N}_{\mathrm{sp}}(S)} = \frac{w_{\mathrm{sp}}}{N_{\mathrm{obs}}(S)}.
+\end{equation}
+Define the $m \times (n+1)$ augmented calibration design matrix $Q_{\cM} := [P_{\cM}^{\mathrm{obs}},\, \bar{\boldsymbol{\delta}}_{\cM}]$, where $(P_{\cM}^{\mathrm{obs}})_{a,j} := p_j^{\mathrm{obs}}(S_a)$ and $\bar{\delta}_a := \frac{1}{|S_a|}\sum_{i \in S_a}(\Delta^{(w)}\bfp^{\mathrm{obs}}(S_a))_i$. Then:
+\begin{enumerate}
+  \item Write $\tilde B^{(w)} := w_{\mathrm{sp}} B W^{-1} = \tilde\alpha\Delta^{(w)} + \bfone \tilde{\bfc}^\top$, with $\tilde\alpha > 0$, and $\bftheta := (\tilde{\bfc}^\top, \tilde\alpha)^\top$. The spike-in data obey $Q_{\cM} \bftheta = \bfy_{\cM}$. Moreover $\sgn(\tilde B^{(w)}_{ij}) = \sgn(B_{ij}) = -\sgn(A_{ij})$ for every $(i,j) \in [n]^2$, with no dependence on $w_1, \dots, w_n$ or $w_{\mathrm{sp}}$. The positive row scales $S_r$, that is, the intrinsic growth rates $r_i > 0$, stay unidentifiable from equilibria alone.
+  \item Suppose the contrast ray $\Delta^{(w)}$ is known. Then the subset $\cM$ determines $\bftheta$, and therefore $\tilde B^{(w)}$, uniquely if and only if $\rank(Q_{\cM}) = n + 1$ (so $m \ge n + 1$). Equivalently, $\rank(P_{\cM}^{\mathrm{obs}}) = n$ and $\bfy_{\cM} \notin \range(P_{\cM}^{\mathrm{obs}})$. If $\rank(Q_{\cM}) \le n$, then $\bftheta$ can shift along $\ker(Q_{\cM})$, and any entry affected by $\ker(Q_{\cM})$ is magnitude-unidentifiable. Such an entry is sign-ambiguous if and only if the admissible calibration fiber ($\tilde\alpha > 0$, $\tilde N(S) > 0$) meets the hyperplane $\tilde B^{(w)}_{ij} = 0$. For the calibration consisting of all $n$ monocultures, this happens for all off-diagonal entries of $B_{\mathrm{comp}}$ in Theorem~\ref{thm:monoculture}(2).
+  \item Under inverse-biomass noise $\hat{\bfy}_{\cM} = \bfy_{\cM} + \bfeta$ for a fixed full-column-rank design $Q_{\cM}$, the ordinary least-squares estimate $\hat{\bftheta}_{\mathrm{OLS}} = Q_{\cM}^+ \hat{\bfy}_{\cM}$ obeys the deterministic worst-case bound
+  \begin{equation}\label{eq:ols-det}
+    \sup_{\|\bfeta\|_2 \le \sigma} \|\hat{\bftheta}_{\mathrm{OLS}} - \bftheta\|_2 = \frac{\sigma}{\sigma_{\min}(Q_{\cM})},
+  \end{equation}
+  and, when $\bE[\bfeta] = \bfzero$ and $\Cov(\bfeta) = \sigma^2 I_m$, the Gauss--Markov formula
+  \begin{equation}\label{eq:ols-gm}
+    \bE\bigl[\|\hat{\bftheta}_{\mathrm{OLS}} - \bftheta\|_2^2\bigr] = \sigma^2 \tr\!\bigl((Q_{\cM}^\top Q_{\cM})^{-1}\bigr) \ge \frac{\sigma^2}{\sigma_{\min}(Q_{\cM})^2}.
+  \end{equation}
+  Entrywise errors satisfy $|\hat{\tilde B}^{(w)}_{ij} - \tilde B^{(w)}_{ij}| \le \sqrt{1 + (\Delta^{(w)}_{ij})^2}\,\|\hat{\bftheta}_{\mathrm{OLS}} - \bftheta\|_2$, so $\sgn(\tilde B^{(w)}_{ij})$ is recovered whenever $\|\hat{\bftheta}_{\mathrm{OLS}} - \bftheta\|_2 < |\tilde B^{(w)}_{ij}|/\sqrt{1 + (\Delta^{(w)}_{ij})^2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Start from the steady-state identity $(B W^{-1}\bfp^{\mathrm{obs}}(S))_i = 1/N_{\mathrm{obs}}(S)$ and multiply it by $w_{\mathrm{sp}} > 0$. This gives $(\tilde B^{(w)}\bfp^{\mathrm{obs}}(S))_i = y_S$. Averaging over $i \in S$ yields $Q_{\cM}\bftheta = \bfy_{\cM}$, and every matrix entry keeps its sign because $w_{\mathrm{sp}}/w_j > 0$. This proves~(1). For~(2), uniqueness is equivalent to $\ker(Q_{\cM}) = \{\bfzero\}$, that is, to $\rank(Q_{\cM}) = n + 1$. Along $\ker(Q_{\cM})$, an entry reverses sign if and only if the admissible fiber crosses zero. For~(3), the bound~\eqref{eq:ols-det} follows from $\|Q_{\cM}^+\|_2 = \sigma_{\min}(Q_{\cM})^{-1}$, the bound~\eqref{eq:ols-gm} from Gauss--Markov variance propagation, and the entrywise estimate from Cauchy--Schwarz.
+\end{proof}
+
+\begin{remark}[Extension to obligate cross-feeders with $r_i \neq 0$]\label{rem:obligate}
+When a community includes obligate cross-feeders ($r_i < 0$ for obligate taxa whose monocultures go extinct, $r_i > 0$ for autonomous taxa, with $A_{ii} < 0$), setting $B_{ij} := -A_{ij}/r_i$ leaves $B_{SS} x_S(S) = \bfone_S$ and $Q_{\cM}\bftheta = \bfy_{\cM}$ unchanged. Each interaction sign is then $\sgn(A_{ij}) = -\sgn(r_i)\,\sgn(\tilde B^{(w)}_{ij})$, with $\sgn(r_i)$ read off directly from monoculture survival or extinction.
+\end{remark}
+
+\begin{corollary}[Maximum-volume minimal-schedule conditioning bound]\label{cor:maxvol}
+Let $Q_{\cF} = [P_{\cF}^{\mathrm{obs}}, \bar{\boldsymbol{\delta}}_{\cF}] \in \bR^{|\cF| \times d}$ ($d := n + 1$) have full column rank with $\sigma_{\min}(Q_{\cF})/\sqrt{|\cF|} \ge c_0 > 0$. Any minimal subset $\cM^* \subseteq \cF$ of size $m = d = n + 1$ maximizing $|\det(Q_{\cM})|$ satisfies
+\begin{equation}\label{eq:maxvol}
+  \sigma_{\min}(Q_{\cM^*}) \ge \frac{\sigma_{\min}(Q_{\cF})}{\sqrt{|\cF|\,(n+1)}} \ge \frac{c_0}{\sqrt{n + 1}}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Write $A := Q_{\cM^*} \in \bR^{d \times d}$ for the maximal-volume block and $C := Q_{\cF} A^{-1} \in \bR^{|\cF| \times d}$. Each entry of $C$ is a ratio of determinants. Indeed, replacing row $j$ of $A$ by row $r$ of $Q_{\cF}$ and applying Cramer's rule gives $|C_{r,j}| = |\det(A^{(j \leftarrow r)})/\det(A)| \le 1$, because $|\det(A)|$ is maximal over $d$-row subsets. Hence $\|C\|_2 \le \|C\|_F \le \sqrt{|\cF|\,d}$. Since $Q_{\cF} = C A$, one obtains $\sigma_{\min}(Q_{\cF}) \le \|C\|_2\,\sigma_{\min}(A)$, and this proves~\eqref{eq:maxvol}.
+\end{proof}
+
+Corollary~\ref{cor:maxvol} uses no ecological assumptions once $Q_{\cF}$ is given. Its constant $c_0$, however, cannot be bounded below independently of the bias ratio $\max_j w_j / \min_j w_j$, even on the complete $7$-subset library. To see this, take $n = 3$, $B = I_3$, and $W = \diag(L, L, 1)$, and let $L \to \infty$. Then $\Delta^{(w)}$ collapses onto column $3$, while $p_3^{\mathrm{obs}}(S) \to 0$ on every $S \neq \{3\}$. This drives $\bar{\boldsymbol{\delta}}_{\cF}$ into column $3$ of $P_{\cF}^{\mathrm{obs}}$, so $\rank(Q_{\cF}^{(\infty)}) \le 3 < 4$ and $c_0 \to 0$. There is also an absolute ceiling: on simplex rows, $\sigma_{\min}([P_{\cF}^{\mathrm{obs}}, \bar{\boldsymbol{\delta}}_{\cF}]) \le \sigma_{\min}(P_{\cF}^{\mathrm{obs}}) \le \|P_{\cF}^{\mathrm{obs}}\|_F/\sqrt{n} \le \sqrt{|\cF|/n}$, which forces $c_0 \le 1/\sqrt{n}$.
+
+\section{Measurement-Bias Invariance and Pairwise-Incompatibility Certificates}\label{sec:bias}
+
+Suppose sequencing has multiplicative bias $W = \diag(w_1, \dots, w_n) \succ 0$~\cite{MWC19}, and the taxa have optical-scattering efficiencies $\bfbeta \in \bR_{>0}^n$. Each coexisting community $S$ then produces observed relative abundances $p_j^{\mathrm{obs}}(S) = w_j x_j(S) / N_{\mathrm{obs}}(S)$, where $N_{\mathrm{obs}}(S) := \sum_{k \in S} w_k x_k(S)$, and an optical density $\OD(S) = \sum_{k \in S} \beta_k x_k(S)$.
+
+\begin{theorem}[Generic false-HOI fabrication by naive $\OD_{600}\times\text{16S}$ reconstruction]\label{thm:false-hoi}
+Let $n \ge 3$, let the optical-to-sequencing ratio $\rho_k := \beta_k / w_k > 0$ be nonconstant across a triple $\{1, 2, 3\}$, and let $\cF$ contain all seven nonempty subsets of $\{1, 2, 3\}$. Define naive absolute abundances $\hat x_j^{\mathrm{naive}}(S) := \OD(S)\,p_j^{\mathrm{obs}}(S) = \gamma(S) w_j x_j(S)$, where $\gamma(S) := \OD(S)/N_{\mathrm{obs}}(S)$. Then on the open feasible parameter space of pairwise gLV matrices $B$ realizing all seven subsets of $\{1, 2, 3\}$, the naive data $\{\hat x^{\mathrm{naive}}(S)\}_{S \in \cF}$ are algebraically inconsistent with every pairwise gLV matrix $\hat B$ on a Zariski-open, dense, full-Lebesgue-measure set of matrices $B$.
+\end{theorem}
+
+\begin{proof}
+The plan is to exhibit one matrix for which the naive data are inconsistent, and then to use algebraic genericity. Let $M := \hat B W$, so that the equations $\hat B_{SS}\hat x_S^{\mathrm{naive}}(S) = \bfone_S$ become $(M x(S))_i = \gamma(S)^{-1}$ for $i \in S$. Order $\{1, 2, 3\}$ so that $\rho_1 = \min_k \rho_k =: z > 0$, and write $\rho_2 = z + u$ and $\rho_3 = z + v$, where $u, v \ge 0$ and $u + v > 0$.
+
+Now take the diagonal matrix $B_* := \diag(w_1, w_2, w_3)$ on $\{1, 2, 3\}$, extended diagonally to the remaining species. For $B_*$ one has $x_k(S) = 1/w_k$ whenever $k \in S$. So $w_k x_k(S) = 1$ and $\gamma(S) = |S|^{-1}\sum_{k \in S} \rho_k$. Enforcing row $1$ on $\{1\}$, $\{1, 2\}$, and $\{1, 3\}$ determines its entries:
+\[
+  \hat B_{11} = 1/z, \qquad \hat B_{12} = 2/(2z+u) - 1/z = -u/[z(2z+u)], \qquad \hat B_{13} = -v/[z(2z+v)].
+\]
+On $\{1, 2, 3\}$, row $1$ then has residual
+\begin{align*}
+  \hat B_{11} + \hat B_{12} + \hat B_{13} - \gamma(\{1,2,3\})^{-1}
+  &= \left(\frac{2}{2z+u} + \frac{2}{2z+v} - \frac{1}{z}\right) - \frac{3}{3z+u+v} \\
+  &= -\frac{uv(u+v) + 6uvz + 2(u+v)z^2}{z(2z+u)(2z+v)(3z+u+v)} < 0,
+\end{align*}
+since $z > 0$, $u, v \ge 0$, and $u + v > 0$. So for $B_*$ no pairwise matrix fits the naive data.
+
+For an arbitrary matrix $B$, the equilibria $x_k(S)$ and the ratios $\gamma(S)^{-1}$ are rational functions of $B$. Clearing denominators in the $4 \times 4$ consistency determinant of row $1$ on $\{1\}, \{1, 2\}, \{1, 3\}, \{1, 2, 3\}$ yields a polynomial $P(B; \bfbeta, W)$. The computation above shows $P(B_*; \bfbeta, W) \neq 0$, so $\{B : P(B; \bfbeta, W) \neq 0\}$ is Zariski-open, dense, and of full Lebesgue measure. On the measure-zero hypersurface $P = 0$, by contrast, special equilibria obeying the weighted quadric $\bfw^\top x(S) = (\bfbeta^\top x(S))(a + \bfc^\top x(S))$ can still admit a distorted pairwise fit.
+\end{proof}
+
+The way out is to work directly in the gauge-orthogonal projective contrast cone. There, sequencing bias, optical scattering, and total biomass all drop out.
+
+\begin{theorem}[Joint bias and biomass invariance of the unregularized projective gLV cone]\label{thm:invariance}
+For any pure pairwise gLV system ($r_i > 0$), arbitrary unknown $w_1, \dots, w_n > 0$, arbitrary $\beta_1, \dots, \beta_n > 0$, and arbitrary unobserved biomasses $N(S) > 0$, put $B^{(w)} := B W^{-1}$ and $\Delta^{(w)} := \Pi_{\cG^\perp}(B^{(w)}) \in \cG^\perp$. Then:
+\begin{enumerate}
+  \item Every $i \in S$ obeys $\sum_{j \in S} B^{(w)}_{ij} p_j^{\mathrm{obs}}(S) = 1/N_{\mathrm{obs}}(S)$, and $\cL_{\cF}^{\mathrm{obs}}(\Delta^{(w)}) = \bfzero$. Equivalently, each co-occurring pair $(i, k)$ lies on the hyperplane $\bfd_{ik}^\top \bfp^{\mathrm{obs}}(S) = 0$ ($\bfd_{ik} := \Delta^{(w)}_{i,\cdot} - \Delta^{(w)}_{k,\cdot}$) with cocycle $\bfd_{ij} + \bfd_{jk} + \bfd_{ki} = \bfzero$, independent of $(w_j, \beta_k, N(S))$.
+  \item Take any held-out feasible subset $S$ with nonsingular $B_{SS}$ and $\bfone_S^\top (B^{(w)}_{SS})^{-1}\bfone_S \neq 0$. Solving the $|S| \times |S|$ linear system $(\Delta^{(w)}_{i,S} - \Delta^{(w)}_{i_0,S})\hat{\bfp}_S = 0$ ($i \in S \setminus \{i_0\}$), $\bfone_S^\top \hat{\bfp}_S = 1$ recovers $\hat{\bfp}_S \equiv \bfp^{\mathrm{obs}}_S(S)$ without knowing $(w_j, \beta_k, N(S), \alpha, \bfc)$.
+  \item Every interaction sign is preserved: $\sgn(B^{(w)}_{ij}) = \sgn(B_{ij}) = -\sgn(A_{ij})$ for all $(i,j) \in [n]^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Insert $x_j(S) = N_{\mathrm{obs}}(S) p_j^{\mathrm{obs}}(S)/w_j$ into $B_{SS} x_S(S) = \bfone_S$ and divide by $N_{\mathrm{obs}}(S) > 0$. This gives $(B^{(w)}\bfp^{\mathrm{obs}}(S))_i = 1/N_{\mathrm{obs}}(S)$, and subtracting rows removes both $1/N_{\mathrm{obs}}(S)$ and $\cG$. Because $B^{(w)}_{SS} = B_{SS} W_S^{-1}$ is nonsingular and $\bfone_S^\top (B^{(w)}_{SS})^{-1}\bfone_S \neq 0$, the simplex solution is unique and equals $\bfp^{\mathrm{obs}}_S(S)$. Positivity of $w_j^{-1}$ preserves all entry signs.
+\end{proof}
+
+Two bias-immune diagnostics test steady-state pairwise gLV compatibility on noisy replicates, one for dense small-$n$ screens and one for sparse large-$n$ screens.
+
+\begin{theorem}[Convex LP and exact rational Farkas dual certificates]\label{thm:farkas}
+Let $n \ge 2$. Given observed compositions $\{\hat{\bfp}(S)\}_{S \in \cF}$ with replicate-calibrated tolerances $\sigma_{S,i} > 0$, define the \emph{column-mean-dominant contrast cone} $\cC_{\mathrm{cmd}} := \{\Delta \in \cG^\perp : \Delta_{ii} \ge 1\;\forall i \in [n]\}$ (up to positive scaling, $B_{ii} > \frac{1}{n}\sum_{k=1}^n B_{ki}$ for all $i$; this prevents column shrinkage and is logically independent of bare self-regulation $B_{ii} > 0$). The linear program
+\begin{equation}\label{eq:farkas-primal}
+  t^*_{\mathrm{cmd}} := \min_{\Delta \in \cC_{\mathrm{cmd}},\; t \ge 0} t \quad \text{s.t.} \quad \bigl|(\cL_{\cF}^{\mathrm{obs}}(\Delta))_{S,i}\bigr| \le t\,\sigma_{S,i} \quad (\forall S, i)
+\end{equation}
+satisfies strong LP duality:
+\begin{equation}\label{eq:farkas-dual}
+  t^*_{\mathrm{cmd}} = \max_{\bflambda \in \bR^M,\;\bfnu \in \bR_{\ge 0}^n} \Bigl\{\, \bfone^\top \bfnu \;:\; (\cL_{\cF}^{\mathrm{obs}})^\top \bflambda - \diag(\bfnu) \in \cG, \quad \sum_{S,i} \sigma_{S,i}|\lambda_{S,i}| \le 1 \,\Bigr\}.
+\end{equation}
+For a rational LP design $(\cL_{\bQ}, \bfsigma_{\bQ})$, suppose a rational dual $(\bflambda^*, \bfnu^*) \in \bQ^M \times \bQ_{\ge 0}^n$ satisfies $(\cL_{\bQ})^\top \bflambda^* - \diag(\bfnu^*) \in \cG$ (exact \texttt{0/1} stationarity residual) and $\sum_{S,i} \sigma_{\bQ,S,i}|\lambda^*_{S,i}| \le 1$. Then no $\Delta \in \cC_{\mathrm{cmd}}$ satisfies $(\cL_{\bQ}, \bfsigma_{\bQ})$ for any $t < t_{\bQ} := \bfone^\top \bfnu^*$, verified with zero rounding error. If an observed-coordinate box cap $\|\Delta\|_\infty \le M_{\mathrm{box}}$ is imposed on a rounded design $\tilde{\cL}$ (with exact or upward-rounded $\bfsigma_{\bQ}$), subtracting the H\"older margin $M_{\mathrm{box}}\|\cL - \tilde{\cL}\|_{\infty \to \infty}\|\bflambda^*\|_1$ yields an unrounded lower bound for that box-constrained LP; unlike the unboxed cone $\cC_{\mathrm{cmd}}$, a fixed box cap is not invariant under arbitrary sequencing-bias rescalings $W$.
+\end{theorem}
+
+\begin{proof}
+Form the Lagrangian of~\eqref{eq:farkas-primal} with multipliers $\bflambda = \bflambda^+ - \bflambda^-$, $\bfmu \in \bR^n$ for $\bfone^\top \Delta = \bfzero^\top$, and $\bfnu \ge \bfzero$ for $\Delta_{ii} \ge 1$. Since $\Delta = \frac{n}{n-1}(I_n - \frac{1}{n}\bfone\bfone^\top)$ belongs to $\cC_{\mathrm{cmd}}$, the primal problem is feasible and strong duality holds. Weak duality gives $t \ge \bfone^\top \bfnu^* = t_{\bQ}$ for every feasible $(\Delta, t)$, excluding $t < t_{\bQ}$. Independence from $B_{ii} > 0$ follows from $B = \bigl(\begin{smallmatrix} 1 & 0 \\ 5 & 1 \end{smallmatrix}\bigr)$ ($B_{ii} > 0$, $\Pi_{\cG^\perp}(B)_{11} = -2 < 0$) and $B = \bigl(\begin{smallmatrix} -1 & 0 \\ -3 & 1 \end{smallmatrix}\bigr)$ ($\Pi_{\cG^\perp}(B)_{11} = +1 > 0$, $B_{11} = -1 < 0$).
+\end{proof}
+
+On sparse large-$n$ libraries with a rare species $s_0$ (for example, appearing in only $5$ of $549$ replicated treatments in Clark et al.~\cite{Cla21}), an unconstrained global LP can dump column sums into row $s_0$ while pushing the remaining block toward rank one. A spectral statistic built one pair at a time does better. It works in the full contrast space, so a rare species cannot make it collapse, and it needs no box caps or tuning parameters.
+
+\begin{theorem}[Full-space Schur cross-replicate EIV spectral statistic]\label{thm:schur}
+Fix distinct species $(i, k)$ co-occurring across $m$ independently replicated communities $\cF_{ik} = \{S_1, \dots, S_m\} \subseteq \cF$, supported on $q \le n$ active species. For each $a \in [m]$, let $\bfu_a^{(1)}, \bfu_a^{(2)} \in \Delta_{q-1}$ be independent equal-size biological replicate halves modeled as $\bfu_a^{(h)} = \bfu_a^* + \bfeta_a^{(h)}$ with independent mean-zero errors $\bfeta_a^{(1)}, \bfeta_a^{(2)}$ ($\bfone_q^\top \bfeta_a^{(h)} = 0$). Define the cross-replicate and replicate-noise Gram matrices
+\begin{equation}\label{eq:gram-def}
+  G_{\mathrm{cross}} := \frac{1}{2}\sum_{a=1}^m \Bigl(\bfu_a^{(1)}(\bfu_a^{(2)})^\top + \bfu_a^{(2)}(\bfu_a^{(1)})^\top\Bigr), \qquad
+  D_{\mathrm{rep}} := \frac{1}{2}\sum_{a=1}^m \bigl(\bfu_a^{(1)} - \bfu_a^{(2)}\bigr)\bigl(\bfu_a^{(1)} - \bfu_a^{(2)}\bigr)^\top.
+\end{equation}
+Let $Q_\perp \in \bR^{q \times (q-1)}$ be an orthonormal basis for $\bfone_q^\perp$, and let $\widetilde{G}_{\mathrm{cross}} := G_{\mathrm{cross}} - m\bar{\bfu}\bar{\bfu}^\top$ be the Schur complement eliminating $\spanop\{\bfone_q\}$. Requiring full rank on the entire $(q-1)$-dimensional contrast space ($D_\perp := Q_\perp^\top D_{\mathrm{rep}} Q_\perp \succ 0$; any rank-deficient pair with $\lambda_{\min}(D_\perp) \le 10^{-12}$ is declared untestable, never discarding small positive noise eigenvalues), define
+\begin{equation}\label{eq:lambda-cross}
+  \Lambda_{\mathrm{cross}}(i, k) := \lambda_{\min}\!\left(D_\perp^{-1/2}\, Q_\perp^\top \widetilde{G}_{\mathrm{cross}} Q_\perp\, D_\perp^{-1/2}\right).
+\end{equation}
+Under any steady-state pairwise gLV ecosystem with nondegenerate pair contrast ($\bfd_{ik} := \Delta^{(w)}_{i,\cdot} - \Delta^{(w)}_{k,\cdot} \notin \spanop\{\bfone_q\}$, arbitrary unknown $w_j, \beta_k, N(S)$):
+\begin{enumerate}
+  \item Setting $e_a^{(h)} := \bfd_{ik}^\top \bfeta_a^{(h)}$, $u_a := (e_a^{(1)} + e_a^{(2)})/\sqrt{2}$, and $v_a := (e_a^{(1)} - e_a^{(2)})/\sqrt{2}$, every realization obeys the exact finite-sample Rayleigh bound
+  \begin{equation}\label{eq:rayleigh}
+    \Lambda_{\mathrm{cross}}(i, k) \le \frac{\bfd_{ik}^\top G_{\mathrm{cross}} \bfd_{ik}}{\bfd_{ik}^\top D_{\mathrm{rep}} \bfd_{ik}}
+    = \frac{\sum_{a=1}^m e_a^{(1)} e_a^{(2)}}{\frac{1}{2}\sum_{a=1}^m (e_a^{(1)} - e_a^{(2)})^2}
+    = \frac{1}{2}\left(\frac{\sum_{a=1}^m u_a^2}{\sum_{a=1}^m v_a^2} - 1\right).
+  \end{equation}
+  \item (Gaussian projection model.) The simplex-valued observations $\bfu_a^{(h)}$ have bounded errors, so a Gaussian law can only be a separate working model for the scalar projections. Suppose, as such a model, that the projected errors $e_a^{(1)}, e_a^{(2)}$ ($a \in [m]$) are i.i.d.\ $\mathcal{N}(0, \tau^2)$, with equal half-counts and unthresholded support. Then $u_1, \dots, u_m, v_1, \dots, v_m$ are i.i.d.\ $\mathcal{N}(0, \tau^2)$, and for every $m \ge 1$ and $\lambda > 0$, without conditioning on the pair being testable,
+  \begin{equation}\label{eq:fmm}
+    \bP_{H_0}\!\bigl(\{\text{the pair is testable}\} \cap \{\Lambda_{\mathrm{cross}}(i, k) \ge \lambda\}\bigr) \le \bP\!\bigl(F_{m,m} \ge 1 + 2\lambda\bigr).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $\bfd_{ik} = Q_\perp \bfv^* + \gamma^* \bfone_q$ with $\bfv^* \neq \bfzero$. Because $\bfone_q^\top \bfu_a^{(h)} = 1$, $G_{\mathrm{cross}}\bfone_q = m\bar{\bfu}$, $\bfone_q^\top G_{\mathrm{cross}}\bfone_q = m$, and $D_{\mathrm{rep}}\bfone_q = \bfzero$, giving $\bfd_{ik}^\top D_{\mathrm{rep}} \bfd_{ik} = (\bfv^*)^\top D_\perp \bfv^* > 0$. Minimizing $(Q_\perp \bfv^* + \gamma\bfone_q)^\top G_{\mathrm{cross}}(Q_\perp \bfv^* + \gamma\bfone_q)$ over $\gamma \in \bR$ yields $(\bfv^*)^\top Q_\perp^\top \widetilde{G}_{\mathrm{cross}} Q_\perp \bfv^* \le \bfd_{ik}^\top G_{\mathrm{cross}}\bfd_{ik}$. Under pairwise gLV, $\bfd_{ik}^\top \bfu_a^* = 0$ by Theorem~\ref{thm:invariance}(1), so $\bfd_{ik}^\top \bfu_a^{(h)} = e_a^{(h)}$. Keeping the full $(q-1)$-dimensional contrast space ensures that $Q_\perp \bfv^*$, the component of $\bfd_{ik}$ orthogonal to $\bfone_q$, lies in the searched subspace: $Q_\perp \bfv^* \in \range(Q_\perp)$. Rayleigh--Ritz minimization together with $e_a^{(1)} e_a^{(2)} = \frac{1}{2}(u_a^2 - v_a^2)$ and $\frac{1}{2}(e_a^{(1)} - e_a^{(2)})^2 = v_a^2$ yields~\eqref{eq:rayleigh}. In the Gaussian projection model, orthogonal rotation gives $\|\bfu\|_2^2/\|\bfv\|_2^2 \sim F_{m,m}$ for $\bfu := (u_a)_a$ and $\bfv := (v_a)_a$. On the testable event,~\eqref{eq:rayleigh} gives $\{\Lambda_{\mathrm{cross}} \ge \lambda\} \subseteq \{\|\bfu\|_2^2/\|\bfv\|_2^2 \ge 1 + 2\lambda\}$, which proves~\eqref{eq:fmm} with no conditioning on selection.
+\end{proof}
+
+\begin{remark}[Heteroscedasticity, Welch--Satterthwaite index, and nondegenerate contrast]
+Under heteroscedastic Gaussian replicate errors $e_a^{(h)} \sim \mathcal{N}(0, \tau_a^2)$, $1 + 2R(\bfd_{ik})$ is a ratio of independent weighted $\chi_1^2$ sums rather than an exact $F_{m,m}$ variable. Section~\ref{sec:empirical} therefore also reports the descriptive Welch--Satterthwaite index $p_{\mathrm{WS}} := \bP(F_{\hat m_{\mathrm{eff}}, \hat m_{\mathrm{eff}}} \ge 1 + 2\Lambda_{\mathrm{cross}})$ with plug-in $\hat m_{\mathrm{eff}} := (\sum_a \hat v_a^2)^2 / \sum_a \hat v_a^4$ on the whitened minimizing eigenvector $\hat{\bfd}$ (explicitly a descriptive sensitivity index rather than a proven conservative bound). In addition, Theorem~\ref{thm:schur} tests nondegenerate pairwise contrast ($\bfd_{ik} \notin \spanop\{\bfone_q\}$); degenerate rank-one systems such as $B = \bfone\bfone^\top$ have $\bfd_{ik} = \bfzero$ and can produce arbitrarily large $\Lambda_{\mathrm{cross}}$. Truncating small positive eigenvalues of $D_\perp$ breaks~\eqref{eq:rayleigh}: on a four-species $B = I_4$ fixture passing the production cutoff $\lambda_{\min}(D_\perp) = 2.40 \times 10^{-9} > 10^{-12}$ with zero override, the exact full-space eigenvalue is $-1/2$ and the archived implementation measures $\Lambda_{\mathrm{cross}} = -0.50000$.
+\end{remark}
+
+\section{Empirical Audit Across Seven Synthetic-Community Atlases}\label{sec:empirical}
+
+The theory was evaluated across seven public synthetic-community atlases spanning human gut bacteria~\cite{Cla21,Ven18}, \emph{Drosophila} in-vivo gut CFUs~\cite{Gou18}, soil serial-dilution bacteria~\cite{FHG17}, aquatic ciliate protists across six temperatures~\cite{Pen18}, marine phytoplankton~\cite{Ghe22}, and terrestrial plants~\cite{Kue15}, plus an oscillating algae--\emph{Daphnia} boundary case~\cite{RC16}.
+
+\subsection{Estimators and Evaluation Protocols}\label{subsec:methods}
+
+To ensure matched comparisons across all seven atlases, every estimator uses identical per-atlas ridge regularization ($\lambda_{\mathrm{reg}} = 10^{-2}$ on the larger human-gut atlases~\cite{Cla21,Ven18}; $\lambda_{\mathrm{reg}} = 10^{-3}$ on the lower-dimensional atlases):
+\begin{enumerate}
+  \item \emph{Naive absolute gLV baseline:} From training communities $\{(S_a, \bfp_a, N_a)\}$ (using $N_a = \OD_a$ on optical-density atlases or raw CFU/biovolume/mass totals on count/mass atlases), form $\hat x_a = N_a \bfp_a$ and solve $\hat B_{i,\cdot} = \arg\min_{\mathbf{b} \in \bR^n} \sum_{a : i \in S_a}(\mathbf{b}^\top \hat x_a - 1)^2 + \lambda_{\mathrm{reg}}\|\mathbf{b}\|_2^2$. Interior prediction solves $\hat B_{SS}\hat x_S = \bfone_S$ and normalizes $\hat{\bfp}_S = \hat x_S/\bfone_S^\top \hat x_S$ when $\hat x_S > 0$.
+  \item \emph{Regularized projective gLV (gauge-orthogonal KKT):} Using only observed relative abundances $\{(S_a, \bfp_a)\}_{|S_a| \ge 2}$ (zero biomass input), minimize
+  \[
+    \sum_{a : |S_a| \ge 2}\sum_{i \in S_a} \left((\Delta\bfp_a)_i - \frac{1}{|S_a|}\sum_{k \in S_a}(\Delta\bfp_a)_k\right)^2 + \lambda_{\mathrm{reg}}\|\Delta\|_F^2
+  \]
+  over $\Delta \in \cG^\perp$ with $\tr(\Delta) = n$, then predict held-out interiors by Theorem~\ref{thm:invariance}(2). Only the unregularized kernel is strictly $W$-covariant (Theorem~\ref{thm:invariance}); finite ridge regularization and the trace constraint $\tr(\Delta) = n$ depend on column scaling $w_j^{-1}$, so regularized fits change under synthetic bias rescaling.
+  \item \emph{Treatment-grouped five-fold cross-validation and certified LCP evaluation:} All replicates of a treatment stay in the same fold to prevent replicate leakage. For LCP evaluation on inoculated subsets $I_{\mathrm{inoc}}$, lift $\hat\Delta$ gauge-invariantly via $B_{\mathrm{sub}} = \hat\Delta_{I,I} + \bfone \bfc_{\mathrm{lift}}^\top$ with $c_{\mathrm{lift}, j} = \max(0, -\min_i \hat\Delta_{ij}) + 0.5$ so that positive lifts satisfy two-sided admissibility. A singleton or multi-species branch counts as a \emph{residual-certified floating-point LCP candidate} only if $\min x^*_{S^*} > 10^{-9}$, $\max_{i \in S^*} |1 - (B_{\mathrm{sub}} x^*)_i| < 10^{-8}$, and $\max_{\ell \notin S^*} (1 - (B_{\mathrm{sub}} x^*)_\ell) \le 10^{-8}$. Non-convergent runs are tallied separately from common-certified rows.
+\end{enumerate}
+
+\subsection{Human Gut Consortia and Cross-Ecosystem Replication}\label{subsec:cross-eco}
+
+The synthetic human gut atlas of Clark et al.~\cite{Cla21} contains $1{,}850$ 48-hour batch endpoints across $25$ core strains plus one non-replicated trace column (\emph{Holdemanella biformis}, \texttt{HB}), yielding $1{,}787$ QC-valid endpoints ($1{,}383$ with $|S| \ge 2$ at $p_{\mathrm{thresh}} = 0.01$; $549$ replicated treatments; replicate noise ceiling $R^2 = 0.9092$, $\mathrm{RMSE} = 0.0572$).
+
+Across a 10-point presence-threshold sweep ($p_{\mathrm{thresh}} \in [0.0005, 0.0300]$), projective gLV beats naive $\OD_{600}\times\text{16S}$ absolute gLV on $10/10$ thresholds in both compositional $R^2$ ($+8.0$ to $+23.0\;\mathrm{pp}$) and interior feasibility ($+14.0$ to $+29.1\;\mathrm{pp}$). On identical common-feasible held-out rows, projective gLV improves $R^2$ at $p_{\mathrm{thresh}} = 0.001$ ($0.4312 \to 0.5260$, $+9.5\;\mathrm{pp}$, $n = 417$), $0.005$ ($0.3648 \to 0.5108$, $+14.6\;\mathrm{pp}$, $n = 509$), and $0.010$ ($0.5302 \to 0.6310$, $+10.1\;\mathrm{pp}$, $n = 487$). A 10,000-replicate GPU bootstrap at $p_{\mathrm{thresh}} = 0.010$ (train/test common-feasible $n = 225$) gives $\Delta R^2 = +14.3\;\mathrm{pp}$ ($99\%$ CI $[+2.9, +30.3]\;\mathrm{pp}$, $P(\text{Projective} > \text{Naive}) = 0.9997$).
+
+On residual-certified floating-point LCP predictions (Figure~\ref{fig:cross-eco}(b)), certified convergence reaches $78.8\%$--$88.2\%$. Comparing both estimators on identical common-certified held-out rows lifts $R^2$ by $+46.9$ to $+59.0\;\mathrm{pp}$ and survival F1 by $+17.1$ to $+21.6\;\mathrm{pp}$:
+\begin{itemize}
+  \item $p_{\mathrm{thresh}} = 0.001$: certified $1{,}219/1{,}472$ ($82.8\%$) naive vs.\ $1{,}160/1{,}472$ ($78.8\%$) projective; common-certified ($n = 999$): naive $R^2 = +0.1026$ (SurvF1 $0.6345$) $\to$ projective $R^2 = +0.6447$ (SurvF1 $0.8500$; $+54.2\;\mathrm{pp}$ $R^2$, $+21.6\;\mathrm{pp}$ F1); fallback-included ($n = 1{,}472$): $-0.0013 \to +0.6084$.
+  \item $p_{\mathrm{thresh}} = 0.005$: certified $1{,}178/1{,}410$ ($83.5\%$) vs.\ $1{,}138/1{,}410$ ($80.7\%$); common-certified ($n = 988$): naive $-0.0018$ (SurvF1 $0.5926$) $\to$ projective $+0.5884$ (SurvF1 $0.7875$; $+59.0\;\mathrm{pp}$ $R^2$, $+19.5\;\mathrm{pp}$ F1); fallback-included ($n = 1{,}410$): $-0.0962 \to +0.4980$.
+  \item $p_{\mathrm{thresh}} = 0.010$: certified $1{,}220/1{,}383$ ($88.2\%$) vs.\ $1{,}128/1{,}383$ ($81.6\%$); common-certified ($n = 1{,}022$): naive $+0.0375$ (SurvF1 $0.5296$) $\to$ projective $+0.5060$ (SurvF1 $0.7009$; $+46.9\;\mathrm{pp}$ $R^2$, $+17.1\;\mathrm{pp}$ F1); fallback-included ($n = 1{,}383$): $-0.1267 \to +0.4409$.
+\end{itemize}
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_cross_kingdom_and_lcp.pdf}
+\caption{Cross-ecosystem prediction gains and certified LCP accuracy. \textbf{(a)}~Five-fold treatment-grouped CV $R^2$ on identical common-feasible held-out rows across bacteria, protists, phytoplankton, and plants (all six Pennekamp temperatures and the oscillating boundary case appear in Table~\ref{tab:atlases}). \textbf{(b)}~Residual-certified floating-point LCP results ($< 10^{-8}$ active and invasion residuals, no fallbacks) on identical common-certified rows of Clark et al.~\cite{Cla21}: projective gLV lifts $R^2$ by $+46.9$ to $+59.0\;\mathrm{pp}$ and survival F1 by $+17.1$ to $+21.6\;\mathrm{pp}$.}
+\label{fig:cross-eco}
+\end{figure}
+
+Table~\ref{tab:atlases} and Figure~\ref{fig:cross-eco}(a) list all seven atlases, including all six temperatures of Pennekamp et al.~\cite{Pen18}. Regularized projective gLV beats naive absolute gLV in model-specific feasible CV $R^2$ across all six non-protist atlases and three of six protist temperatures (by $+7.4$ to $+65.9\;\mathrm{pp}$, with equal or higher feasibility at every temperature). On matched common-feasible held-out rows, projective gLV is ahead on five of six non-protist atlases and four of six protist temperatures (by $+5.1$ to $+81.2\;\mathrm{pp}$), trailing by $-1.6$ to $-5.7\;\mathrm{pp}$ on Venturelli~\cite{Ven18} and Pennekamp $19^\circ\mathrm{C}$/$25^\circ\mathrm{C}$. Since Gould (CFU counts), Ghedini (biovolume), and Kuebbing (dry biomass) have no 16S/$\OD_{600}$ mismatch, dropping noisy total-biomass measurements helps compositional prediction even apart from optical-sequencing distortion. On the oscillating algae--\emph{Daphnia} microcosms~\cite{RC16}, both static models fail. Under synthetic $10\times$-PCR / $3\times$-$\OD_{600}$ distortion of clean atlases, projective feasibility remains $76\%$--$100\%$ while regularized $R^2$ shifts (Ghedini $0.872 \to 0.657$, Kuebbing native $0.800 \to 0.753$) because finite ridge regularization depends on scale.
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+\textbf{Experimental Atlas (Group)} & $n$ & $\lambda_{\mathrm{reg}}$ & $|S|\ge 2$ & \textbf{Feas.\ CV $R^2$} (N $\to$ P) & \textbf{Feas.} (N $\to$ P) & \textbf{Common $R^2$} ($n_{\mathrm{cf}}$; N $\to$ P) \\
+\midrule
+Clark et al.~\cite{Cla21} (Gut, $p\ge 0.01$) & 25+1 & $10^{-2}$ & 1,383 & $0.559 \to \mathbf{0.692}$ & 39.8 $\to$ \textbf{62.0}\% & 487: $0.530 \to \mathbf{0.631}$ ($+10.1$) \\
+Venturelli et al.~\cite{Ven18} (Gut 12) & 12 & $10^{-2}$ & 143 & $0.164 \to \mathbf{0.238}$ & 74.1 $\to$ \textbf{83.9}\% & 97: $\mathbf{0.167} \to 0.150$ ($-1.6$) \\
+Gould et al.~\cite{Gou18} (\emph{Drosophila}) & 5 & $10^{-3}$ & 1,093 & $-0.087 \to \mathbf{+0.264}$ & 73.0 $\to$ \textbf{100.0}\% & 798: $-0.087 \to \mathbf{+0.204}$ ($+29.1$) \\
+Friedman et al.~\cite{FHG17} (Soil) & 8 & $10^{-3}$ & 462 & $0.267 \to \mathbf{0.545}$ & 72.5 $\to$ \textbf{79.4}\% & 295: $0.341 \to \mathbf{0.678}$ ($+33.7$) \\
+Pennekamp et al.~\cite{Pen18} ($15^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 126 & $0.353 \to \mathbf{0.526}$ & 95.2 $\to$ \textbf{95.2}\% & 114: $0.346 \to \mathbf{0.528}$ ($+18.3$) \\
+Pennekamp et al.~\cite{Pen18} ($17^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 126 & $\mathbf{0.640} \to 0.529$ & 66.7 $\to$ \textbf{90.5}\% & 78: $0.628 \to \mathbf{0.680}$ ($+5.1$) \\
+Pennekamp et al.~\cite{Pen18} ($19^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 121 & $\mathbf{0.525} \to 0.407$ & 66.1 $\to$ \textbf{77.7}\% & 71: $\mathbf{0.515} \to 0.466$ ($-4.9$) \\
+Pennekamp et al.~\cite{Pen18} ($21^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 123 & $0.458 \to \mathbf{0.533}$ & 56.1 $\to$ \textbf{90.2}\% & 63: $0.441 \to \mathbf{0.636}$ ($+19.5$) \\
+Pennekamp et al.~\cite{Pen18} ($23^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 125 & $0.046 \to \mathbf{0.705}$ & 61.6 $\to$ \textbf{90.4}\% & 65: $-0.041 \to \mathbf{+0.772}$ ($+81.2$) \\
+Pennekamp et al.~\cite{Pen18} ($25^\circ\mathrm{C}$) & 5 & $10^{-3}$ & 124 & $\mathbf{0.791} \to 0.737$ & 38.7 $\to$ \textbf{90.3}\% & 48: $\mathbf{0.791} \to 0.734$ ($-5.7$) \\
+Ghedini et al.~\cite{Ghe22} (Phyto.) & 5 & $10^{-3}$ & 35 & $0.672 \to \mathbf{0.872}$ & 65.7 $\to$ \textbf{85.7}\% & 18: $0.656 \to \mathbf{0.788}$ ($+13.2$) \\
+Kuebbing et al.~\cite{Kue15} (Native) & 4 & $10^{-3}$ & 99 & $0.458 \to \mathbf{0.800}$ & 79.8 $\to$ \textbf{79.8}\% & 69: $0.383 \to \mathbf{0.807}$ ($+42.4$) \\
+Kuebbing et al.~\cite{Kue15} (Non-Nat.) & 4 & $10^{-3}$ & 100 & $0.340 \to \mathbf{0.816}$ & 50.0 $\to$ \textbf{100.0}\% & 50: $0.340 \to \mathbf{0.824}$ ($+48.3$) \\
+\midrule
+\emph{Boundary:} Rakowski--Cardinale~\cite{RC16} & 5 & $10^{-3}$ & 50/65 & $-0.08/+0.02 \to -0.24/-0.62$ & 60/48 $\to$ 76/57\% & 30/18: $-0.08/-0.70 \to -0.32/-1.03$ \\
+\bottomrule
+\end{tabular}}
+\vspace{4pt}
+\caption{Treatment-grouped five-fold cross-validated compositional $R^2$ across all seven experimental atlases (Naive absolute gLV `N' vs.\ Projective gLV `P'), showing per-atlas ridge $\lambda_{\mathrm{reg}}$, model-specific feasible CV $R^2$, interior feasibility, and common-feasible CV $R^2$ with percentage-point deltas on identical held-out rows. The boundary row lists \emph{C.\ dubia} / \emph{D.\ pulex} oscillating microcosms.}
+\label{tab:atlases}
+\end{table}
+
+\subsection{Bias-Immune Pairwise-Incompatibility Diagnostics}\label{subsec:incompat}
+
+All diagnostics below test \emph{nondegenerate steady-state pairwise gLV incompatibility}, which may come from biochemical HOIs, 48-hour transients, nonlinear pairwise kinetics, or pH feedbacks.
+
+\paragraph{Zero-box-cap exact \texttt{0/1} rational Farkas duals (Theorem~\ref{thm:farkas}, Figure~\ref{fig:farkas-spike}(a)).}
+On the $10^{-6}$-grid rationalized design $(\cL_{\bQ}, \bfsigma_{\bQ})$ over $\cC_{\mathrm{cmd}}$ ($\Delta_{ii} \ge 1$, no box cap, replicate SE floored at $0.01$ for replicated treatments and $0.05$ for unreplicated treatments), exact Gauss--Jordan elimination over $\bQ$ attains \texttt{0/1} stationarity residual and \texttt{1/1} dual norm on every instance. On Pennekamp $19^\circ\mathrm{C}$ ($n = 5$, $60$ equations, $18$ active dual rows), $t^*_{\bQ} = 8.5287$ beats all five matched $10\times$-PCR pairwise nulls by $> 2.1\times$ (median $3.3669$, max $4.0620$; $[1.74, 2.65, 3.37, 4.01, 4.06]$). On Friedman soil serial dilutions ($n = 8$, $191$ equations, $51$ active dual rows), $t^*_{\bQ} = 8.2173$ beats all five matched nulls (median $3.4740$, max $6.0929$; $[2.56, 2.82, 3.47, 4.15, 6.09]$). On the observed-coordinate box-capped Clark core library ($n_{\mathrm{core}} = 24$, $\Delta_{ii} \ge 1$, $\|\Delta\|_\infty \le 25$, which depends on $W$), subtracting the rounding margin yields exact unrounded lower bounds of $0.040257$ on Half~1 (grid $0.040729$, margin $4.72\times 10^{-4}$; primal $\lambda_{H1} = 0.041140$) and $0.048086$ on Half~2 (grid $0.048536$, margin $4.50\times 10^{-4}$; primal $\lambda_{H2} = 0.049212$). While $\lambda_{H1} = 0.0411$ falls within the noisy pairwise null range ($\max = 0.0521$), evaluating the fixed Half-1 dual functional on disjoint Half~2 gives $Z_{\mathrm{Farkas}, H2} = +14.40\sigma$ against a five-null max of $+4.47\sigma$ ($2/5$ above $4\sigma$, $0/5$ above $5\sigma$).
+
+\paragraph{Full-space Theorem~\ref{thm:schur} exploratory spectral diagnostics.}
+On Clark et al.~\cite{Cla21} ($\min m = 50$, minimum column occupancy $5$, $p \ge 0.01$, $81$ tested pairs, $0$ untestable), six pairs fall below the reference cutoff $0.05/81 = 6.17\times 10^{-4}$ under the homoscedastic working score $p_{F,\mathrm{work}}$: \texttt{(CC, ER)} ($m=199, q=23, \hat m_{\mathrm{eff}}=8.6, \Lambda_{\mathrm{cross}}=+1.0608, F=3.12, p_{F,\mathrm{work}}=2.70\times 10^{-15}, p_{\mathrm{WS}}=0.0573$), \texttt{(AC, ER)} ($m=148, q=22, \hat m_{\mathrm{eff}}=14.0, \Lambda_{\mathrm{cross}}=+0.7545, p_{F,\mathrm{work}}=1.98\times 10^{-8}, p_{\mathrm{WS}}=0.0481$), \texttt{(ER, BV)} ($m=78, +0.5799, 4.06\times 10^{-4}, 0.0681$), \texttt{(BA, CC)} ($m=134, +0.4440, 1.36\times 10^{-4}, 0.184$), \texttt{(CC, DF)} ($m=166, +0.4432, 2.57\times 10^{-5}, 0.123$), and \texttt{(AC, CC)} ($m=216, q=21, \hat m_{\mathrm{eff}}=53.3, +0.3427, 6.94\times 10^{-5}, 0.0296$). Under a descriptive unclipped hyperplane-projected sensitivity simulation ($300$ draws, floor $1/301 = 0.0033$), three pairs exceed all $300$ draws (\texttt{CC--ER}, \texttt{ER--BV}, \texttt{CC--DF}). In a ten-atlas synthetic simulation ($810$ pairs), reference-cutoff exceedances are $1/810$ ($0.123\%$) under $p_{F,\mathrm{work}}$ and $0/810$ under $p_{\mathrm{WS}}$ (and $0/81$ in Dirichlet--Multinomial runs). Because replicate variances are strongly heteroscedastic ($\hat m_{\mathrm{eff}} = 8.6$--$53.3$), $0/81$ pairs fall below $0.05/81$ under $p_{\mathrm{WS}}$. Dropping the rare-column filter (minimum column occupancy $1$) shifts \texttt{CC--ER} from $+1.0608$ to $-0.0701$ ($q=24, \hat m_{\mathrm{eff}}=1.04$) due to one community containing rare strain \texttt{BH}. Unthresholded full-simplex protocols ($m \ge 30$) yield $0/142$ (inoculated-zeroed) and $0/141$ (raw 16S) exceedances. Small-$m$ atlases likewise show zero $0.05/K$ exceedances (Friedman $m=14$, $\Lambda_{\mathrm{cross}}=-0.233$; Pennekamp $m=7$, top $+0.249$; Gould $10/10$ untestable). Dense small-$n$ libraries are therefore best certified by exact rational Farkas LP, while Theorem~\ref{thm:schur} works best as an exploratory diagnostic when $m \gg q$.
+
+\paragraph{Exploratory species-level Empirical-Bayes split-residual hubs ($Z_{\mathrm{EB}}$).}
+Across $398$ replicated $|S| \ge 3$ Clark treatments split into disjoint halves (fitting $\hat\Delta_{H1}$ on Half~1 and estimating moderated variance scales $s_{\mathrm{EB}, i}^2$ with $d_0 = 5$ jointly from paired Half-1/Half-2 differences, hence an exploratory score rather than a strictly held-out test), projective residuals correlate strongly across halves ($r = +0.7361$ on $26$ columns; $r = +0.7225$ on the $24$-species core; 10,000-cluster-bootstrap $99\%$ CI $[+0.6338, +0.7992]$), with $68/398$ ($17.1\%$) exceeding $Z_{\mathrm{EB}} > 5$ versus $21/1{,}990$ ($1.06\%$) on the biased pairwise null ($61/398 = 15.3\%$ vs.\ $12/3{,}980 = 0.30\%$ under the 24-species norm-studentized null). The top five exploratory residual hubs are \emph{Eggerthella lenta} (\texttt{EL}), \emph{Eubacterium rectale} (\texttt{ER}), \emph{Coprococcus comes} (\texttt{CC}), \emph{Bifidobacterium longum} (\texttt{BL}), and \emph{Anaerostipes caccae} (\texttt{AC}). Comparing $Z_{\mathrm{EB}} > 3$ against $Z_{\mathrm{EB}} \le 1$ consortia shows nominally lower endpoint butyrate ($20.03$ vs.\ $25.66\;\mathrm{mM}$, Mann--Whitney $p = 0.047$, Spearman $\rho = -0.123, p = 0.014$), marginally higher lactate ($29.12$ vs.\ $24.40\;\mathrm{mM}$, $p = 0.065$), and no differences in acetate ($p = 0.23$) or succinate ($p = 0.72$).
+
+\subsection{Optimal Spike-In Calibration Across Atlases and Obligate Cross-Feeders}\label{subsec:spikein-emp}
+
+Observed subset designs from Clark ($n = 24$), Friedman ($n = 8$), and Pennekamp $15^\circ\mathrm{C}$ ($n = 5$) were used to test Theorem~\ref{thm:spikein} and Corollary~\ref{cor:maxvol} with synthetic pairwise parameters, $10\times$ taxon PCR bias $w_j$, and unknown spike-in efficiency $w_{\mathrm{sp}} = 2.7$ ($\tr(\Delta^{(w)}) = n$, shared candidate pool; Figure~\ref{fig:farkas-spike}(b)). All $m = n$ monocultures leave $Q_{\cM}$ rank-deficient ($\rank(Q_{\cM}) = n$, $\sigma_{n+1} = 0$), whereas adding a single polyculture ($m = n + 1$) restores full rank and gives $100.0\%$ noiseless sign recovery ($\|\Delta\bftheta\|_2 \in [3.3\times 10^{-16}, 7.6\times 10^{-15}]$). Across $100$ trials at $5\%$ noise, true RMS error follows $\sigma/\sigma_{\min}(Q_{\cM})$ closely (log--log $r = 0.9083$ on Clark, $r = 0.9807$ on Friedman, $r = 0.7341$ on Pennekamp $15^\circ\mathrm{C}$). At $m = 2n$, greedy E-optimal selection beats shared-pool random sampling by $35.0\times$ in $\sigma_{\min}$ ($5.02\times$ lower RMS: $8.848 \to 1.763$; sign accuracy $86.7\% \to 96.2\%$, vs.\ monocultures$+1$ at $95.4\%$) on Clark, $4.8\times$ in $\sigma_{\min}$ ($1.75\times$ lower RMS: $2.274 \to 1.298$; sign accuracy $88.9\% \to 95.7\%$) on Friedman, and $4.1\times$ in $\sigma_{\min}$ ($1.48\times$ lower RMS: $1.335 \to 0.904$; sign accuracy $94.4\% \to 96.8\%$) on Pennekamp $15^\circ\mathrm{C}$.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig4_farkas_spectral_and_spikein.pdf}
+\caption{Compatibility certificates and spike-in conditioning. \textbf{(a)}~Zero-box-cap \texttt{0/1} rational Farkas infeasibility $t^*_{\bQ}$ (Theorem~\ref{thm:farkas}) on Pennekamp $19^\circ\mathrm{C}$ and Friedman soil dilutions against five matched $10\times$-PCR pairwise nulls. \textbf{(b)}~Worst-case OLS amplification $\sigma_{\min}(Q_{\cM})^{-1}$ (Theorem~\ref{thm:spikein}, log scale) under $10\times$ PCR bias and $w_{\mathrm{sp}} = 2.7$: greedy E-optimal scheduling improves conditioning by $35.0\times$ on Clark ($n = 24$), $4.8\times$ on Friedman ($n = 8$), and $4.1\times$ on Pennekamp $15^\circ\mathrm{C}$ ($n = 5$).}
+\label{fig:farkas-spike}
+\end{figure}
+
+In a separate 90-instance benchmark ($10\times$ PCR bias, $n \in \{10, 15, 25\}$, $m \in \{n+1, n+5, 2n\}$, $\|\Delta^{(w)}\|_F = \sqrt{n}$), five ecological regimes were tested. Two of them are $r_i < 0$ obligate-cross-feeder regimes, with extinct monocultures and locally stable polycultures (Remark~\ref{rem:obligate}). Spectral E-optimal selection starts from a greedy D-optimal design and then applies rank-one spectral swaps. Against random selection, which gives a geometric-mean $\sigma_{\min}(Q_{\cM})$ of $0.0179$, QR-leverage reaches $0.2202$ ($12.29\times$), D-optimal $0.2361$ ($13.18\times$), and spectral E-optimal $0.2768$ ($15.45\times$ overall). The spectral E-optimal designs are full rank in $100.0\%$ of instances, and the longest run, at $n=25$, takes $0.0983\;\mathrm{s}$. The gain depends on the regime: $13.2\times$ (competitive), $21.7\times$ (mixed), $8.1\times$ (obligate cross-feeders), $23.1\times$ ($10\times$ PCR + keystones), and $16.6\times$ ($10\times$ PCR obligate cross-feeders). Off-diagonal sign recovery at $2\%/5\%$ noise improves from $79.7\%/69.2\%$ to $84.4\%/71.7\%$. On an unseen 45-instance $15\times$-PCR holdout suite, spectral E-optimal selection reaches a $17.42\times$ overall gain ($0.0154 \to 0.2676$, $100.0\%$ full rank). There it gains $32.2\times$ on $15\times$ PCR + keystones and $21.4\times$ on $15\times$ PCR obligate cross-feeders, and sign recovery improves from $79.8\%/69.0\%$ to $84.0\%/71.6\%$.
+
+\section{Comparative Genomic Annotation of Human-Gut Residual Hubs}\label{sec:genomics}
+
+To investigate why the five exploratory $Z_{\mathrm{EB}}$ hubs in Clark et al.~\cite{Cla21} (\texttt{EL}, \texttt{ER}, \texttt{CC}, \texttt{BL}, \texttt{AC}) show elevated steady-state pairwise incompatibility, all $25$ core RefSeq reference genomes were annotated alongside complete $25 \times 25$ pairwise 16S and RpoB identity matrices. The assembly set comprises $24$ closed complete genomes plus the \emph{Desulfovibrio piger} ATCC~29098 scaffold supplemented by RefSeq \texttt{NR\_041778.1} and conspecific \texttt{GCF\_900116045.1} ($82{,}632$ annotated proteins queried against $30$ reviewed Swiss-Prot enzymes with GFF3 synteny checks). These genomic and metabolite associations are exploratory hypotheses rather than causal proof; Clark et al.~\cite[Fig.~4]{Cla21} already proposed and tested pH-mediated metabolic switching involving \texttt{AC}.
+
+\subsection{Phylogenetic Null Analysis}\label{subsec:phylo}
+
+Pairwise full-length 16S rRNA (\texttt{blastn}, $1{,}504$--$1{,}542\;\mathrm{nt}$, $300$ pairs) and single-copy \texttt{rpoB} (\texttt{blastp}) matrices agree closely (Pearson $r = 0.9431$, Spearman $\rho = 0.7964$; 10,000-permutation Mantel $p = 1.00 \times 10^{-4}$). Exact enumeration over all $\binom{25}{5} = 53{,}130$ five-strain subsets shows no significant phylogenetic clustering of $\{\texttt{EL}, \texttt{ER}, \texttt{CC}, \texttt{BL}, \texttt{AC}\}$:
+\begin{itemize}
+  \item \emph{16S rRNA:} Within-hub mean identity $81.59\% \pm 6.48\%$ vs.\ global $78.80\% \pm 7.37\%$; Net Relatedness Index $\mathrm{NRI} = +1.167$ ($p = 0.1759$), Nearest Taxon Index $\mathrm{NTI} = +0.091$ ($p = 0.9179$), exact PERMANOVA $F = 1.966$, $R^2 = 0.0787$ ($p = 0.1152$).
+  \item \emph{RpoB:} Within-hub mean identity $64.92\% \pm 9.75\%$ vs.\ global $59.65\% \pm 16.31\%$; $\mathrm{NRI} = +1.014$ ($p = 0.2468$), $\mathrm{NTI} = -0.413$ ($p = 0.7110$), exact PERMANOVA $F = 2.218$, $R^2 = 0.0879$ ($p = 0.1013$).
+\end{itemize}
+Within-hub pairs are bimodal, combining three closely related \emph{Lachnospiraceae} butyrate producers (\texttt{ER--CC} $91.49\%$, \texttt{CC--AC} $90.98\%$, \texttt{ER--AC} $90.14\%$), one cross-class \emph{Actinomycetota} pair (\texttt{EL--BL} $80.04\%$), and six cross-phylum pairs ($76.67\%$--$78.16\%$). All $9/9$ \emph{Bacteroidota} strains fall outside the hub set (exact two-sided Fisher $p = 0.1225$).
+
+\subsection{Metabolic Pathway Enrichment and 16S Copy-Number Variation}\label{subsec:pathways}
+
+Within the pre-specified guild of complete butyrate producers (\texttt{but} or \texttt{ptb-buk} together with \texttt{bcd-etfAB}, $5/25$ strains: \texttt{ER}, \texttt{CC}, \texttt{AC}, \texttt{RI}, \texttt{FP}), the five hubs are over-represented ($3/5$ hubs vs.\ $2/20$ non-hubs, $\mathrm{OR} = 13.50$, exact two-sided Fisher $p = 0.0377$). In an exploratory post-hoc union that also includes the three bifid-shunt \texttt{xfp} acidifiers (\texttt{BL}, \texttt{BA}, \texttt{BP}) and the sole complete arginine/agmatine deiminase strain (\texttt{EL}, $9/25$ strains total), $5/5$ hubs versus $4/20$ non-hubs lie in the union ($p = 126/53{,}130 = 0.0024$, post-hoc; Table~\ref{tab:genomics}). As described in Noecker et al.~\cite{Noe23} and Clark et al.~\cite{Cla21}, bifid-shunt acidification (\texttt{BL}), $\mathrm{NH}_3$ buffering (\texttt{EL}), and lactate-to-butyrate conversion (\texttt{AC}) couple pH and organic-acid pools nonlinearly across these three guilds.
+
+\begin{table}[t!]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.9cm} r >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Hub Strain (RefSeq)} & \textbf{16S} & \textbf{Synteny-Verified Pathways} & \textbf{Hypothesized Mechanistic Role} \\
+\midrule
+\texttt{EL} \emph{E.\ lenta} (\texttt{GCF\_000024265.1}) & 3 & Sole strain with $2\times$\,\texttt{arcA} ($55.3\%/53.6\%$) + \texttt{arcABC}/\texttt{arcD} ($43.3\%$) + $2\times$\,\texttt{aguA}; lacks \texttt{acsB}/\texttt{cooS} & Arginine $\to$ ornithine $+ 2\,\mathrm{NH}_3$ (pH buffering); obligate acetate consumer~\cite{Noe23} \\
+\addlinespace[2pt]
+\texttt{BL} \emph{B.\ longum} (\texttt{GCF\_000020425.1}) & 4 & Bifid-shunt \texttt{xfp} ($84.1\%$, \texttt{WP\_012578022.1}) + \texttt{ldh} ($40.4\%$) & Hexoses $\to 3$ acetate $+ 2$ lactate $+ \mathrm{H}^+$ (acidification and cross-feeding) \\
+\addlinespace[2pt]
+\texttt{AC} \emph{A.\ caccae} (\texttt{GCF\_025146005.1}) & 4 & Sole strain combining \texttt{but} ($74.4\%$) + \texttt{bcd} ($61.1\%$) with \texttt{lctP-larA-lctBCD} (\texttt{lctD} $64.7\%$) & Lactic acid ($\mathrm{p}K_a = 3.86$) + acetate $\to$ butyric acid ($\mathrm{p}K_a = 4.82$); pH switch~\cite{Cla21} \\
+\addlinespace[2pt]
+\texttt{ER} \emph{E.\ rectale} (\texttt{GCF\_000020605.1}) & 5 & \texttt{but} ($80.5\%$, \texttt{WP\_012743830.1}) + \texttt{bcd} ($61.7\%$); lacks \texttt{lctBCD} & Acetate-dependent, pH-sensitive sugar-to-butyrate specialist \\
+\addlinespace[2pt]
+\texttt{CC} \emph{C.\ comes} (\texttt{GCF\_025149785.1}) & 6 & Sole strain with complete \texttt{ptb-buk} ($62.7\%/67.1\%$) + \texttt{bcd-etfBA} ($60.8\%$) super-locus & Acetate-independent sugar-to-butyrate and ATP specialist \\
+\bottomrule
+\end{tabularx}
+\vspace{4pt}
+\caption{RefSeq pathway architecture and 16S rRNA operon copy numbers across the five exploratory human-gut residual hubs in Clark et al.~\cite{Cla21}.}
+\label{tab:genomics}
+\end{table}
+
+Across the $25$ core strains, RefSeq and rrnDB counts span a $3.33\times$ range in 16S rRNA operon copy number, from $3$ copies in \texttt{EL} to $10$ in \emph{Clostridium hiranonis} \texttt{CH} (mean $5.40 \pm 1.41$, median $5.0$, $\mathrm{CV} = 26.2\%$; hub mean $4.40 \pm 1.14$ vs.\ non-hub $5.65 \pm 1.39$, Mann--Whitney $U = 23.5, p = 0.0665$). Because \texttt{EL} also has the highest genomic GC content ($64.0\%$), uncorrected 16S counts under-report \texttt{EL} by $2.0\times$ relative to \texttt{CC} and $3.33\times$ relative to \texttt{CH} even before extraction or PCR differences, accounting directly for part of the bias vector $w_j$ eliminated in Theorems~\ref{thm:invariance}--\ref{thm:schur}.
+
+\section{Discussion}\label{sec:discussion}
+
+Several limits should be kept in mind. The projective gauge $\tilde B = \alpha B + \bfone\bfc^\top$ (Theorems~\ref{thm:gauge}--\ref{thm:monoculture}) concerns equilibria only, and transient biomass trajectories can break it. In 48-hour batch screens~\cite{Cla21}, residuals may reflect transients, nonlinear kinetics, or pH feedbacks. Exact $W$-covariance (Theorem~\ref{thm:invariance}) requires a fit with no regularization and no box caps. The tail bound of Theorem~\ref{thm:schur}(2) uses a homoscedastic Gaussian working model for the projected errors, although under heteroscedasticity both $p_{\mathrm{WS}}$ and unthresholded runs give zero $0.05/K$ exceedances. Theorem~\ref{thm:spikein} assumes multiplicative bias~\cite{MWC19}. Oscillating microcosms~\cite{RC16} lie outside static gLV altogether.
+
+\subsection{Open Problems}
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Approximate projective gauges in consumer--resource models]
+For MacArthur or cross-feeding Monod models coupled to dynamic pH and organic acids, when does an approximate low-dimensional projective gauge appear on the simplex, and can spectral statistics separate bulk pH feedbacks from three-species interactions?
+\end{openquestion}
+
+\needspace{4\baselineskip}
+\begin{openquestion}[Sample complexity of sparse compositional assembly]
+For $n \ge 50$ with sparse subset data, how many communities $M^*(n, s)$ fix the contrast ray ($\dim\ker(\cL_{\cF}) = 1$, Theorem~\ref{thm:converse}) and give $\sigma_{\min}(Q_{\cM})^{-1} = O(1)$ under obligate cross-feeding ($|S| \ge 2$)?
+\end{openquestion}
+
+\needspace{4\baselineskip}
+\begin{conjecture}[Polynomial-time deterministic E-optimal schedule approximation]
+By Corollary~\ref{cor:maxvol}, an exact maximum-volume minimal schedule $\cM^*$ ($m = n + 1$) satisfies $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$, although maximizing $|\det(Q_{\cM})|$ is NP-hard in general. On any full-rank observed library $Q_{\cF}$ with leverage scores bounded away from zero, deterministic greedy D-optimal initialization followed by $O(n^2)$ rank-one spectral swaps (tested across $135$ multi-regime benchmarks above) achieves $\sigma_{\min}(Q_{\cM}) = \Omega(c_0/\sqrt{n})$ in polynomial time, and reaches $\Omega(c_0)$ at linear oversampling $m = 2(n+1)$.
+\end{conjecture}
+
+\section*{Data and Code Availability}
+All public datasets, derived pairwise 16S and RpoB identity matrices, and replay scripts reproducing every table, exact rational dual certificate, and figure are archived in a companion replay archive deposited with the Zenodo record of this preprint.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{99}
+
+\bibitem{CS26}
+V.~Calleja-Solanas, S.~Lamata-Ot\'in, C.~G\'omez-Ambrosi, J.~G\'omez-Garde\~nes, and S.~Meloni,
+\emph{Higher-order interactions in ecology can be hidden in plain sight},
+arXiv:2605.06301 (2026).
+
+\bibitem{Cla21}
+R.~L.~Clark, B.~M.~Connors, D.~M.~Stevenson, S.~E.~Hromada, J.~J.~Hamilton, D.~Amador-Noguez, and O.~S.~Venturelli,
+\emph{Design of synthetic human gut microbiome assembly and butyrate production},
+Nat.\ Commun.\ \textbf{12} (2021), 3254.
+
+\bibitem{CW22}
+D.~S.~Clausen and A.~D.~Willis,
+\emph{Evaluating replicability in microbiome data},
+Biostatistics \textbf{23} (2022), no.~4, 1099--1114.
+
+\bibitem{DC23}
+J.~Diaz-Colunga, A.~Skwara, K.~Gowda, R.~Diaz-Uriarte, M.~Tikhonov, D.~Bajic, and A.~Sanchez,
+\emph{Global epistasis on fitness landscapes},
+Philos.\ Trans.\ R.\ Soc.\ B \textbf{378} (2023), 20220053.
+
+\bibitem{DC24}
+J.~Diaz-Colunga, A.~Skwara, J.~C.~C.~Vila, D.~Bajic, and A.~Sanchez,
+\emph{Global epistasis and the emergence of function in microbial consortia},
+Cell \textbf{187} (2024), no.~12, 3108--3119.
+
+\bibitem{FHG17}
+J.~Friedman, L.~M.~Higgins, and J.~Gore,
+\emph{Community structure follows simple assembly rules in microbial microcosms},
+Nat.\ Ecol.\ Evol.\ \textbf{1} (2017), 0109.
+
+\bibitem{Ghe22}
+G.~Ghedini, D.~J.~Marshall, and M.~Loreau,
+\emph{Phytoplankton diversity affects biomass and energy production differently during community development},
+Funct.\ Ecol.\ \textbf{36} (2022), no.~2, 446--457.
+
+\bibitem{GLL22}
+T.~Gibbs, S.~A.~Levin, and J.~M.~Levine,
+\emph{Coexistence in diverse communities with higher-order interactions},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{119} (2022), no.~43, e2205063119.
+
+\bibitem{Glo17}
+G.~B.~Gloor, J.~M.~Macklaim, V.~Pawlowsky-Glahn, and J.~J.~Egozcue,
+\emph{Microbiome datasets are compositional: and this is not optional},
+Front.\ Microbiol.\ \textbf{8} (2017), 2224.
+
+\bibitem{Goh77}
+B.~S.~Goh,
+\emph{Global stability in many-species systems},
+Am.\ Nat.\ \textbf{111} (1977), no.~977, 135--143.
+
+\bibitem{Gor26}
+M.~Gordon, T.~Y.~Akyol, B.~Amos, S.~U.~Andersen, and C.~Williams,
+\emph{KeySDL: sparse dictionary learning for keystone microbe identification from steady-state observations using a dynamical-systems model},
+BioData Min.\ \textbf{19} (2026), no.~1, 18.
+
+\bibitem{Gou18}
+A.~L.~Gould, V.~Zhang, L.~Lamberti, E.~W.~Jones, B.~Obadia, N.~Korasidis, A.~Gavryushkin, J.~M.~Carlson, N.~Beerenwinkel, and W.~B.~Ludington,
+\emph{Microbiome interactions shape host fitness},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{115} (2018), no.~51, E11951--E11960.
+
+\bibitem{HS98}
+J.~Hofbauer and K.~Sigmund,
+\emph{Evolutionary Games and Population Dynamics},
+Cambridge University Press, Cambridge, 1998.
+
+\bibitem{Hua25}
+Y.~Huang, Y.~Tang, Z.~Dai, X.~Sun, and H.~Zhu,
+\emph{Quantifying microbial interactions based on compositional data using an iterative approach for solving generalized Lotka--Volterra equations},
+PLoS Comput.\ Biol.\ \textbf{21} (2025), no.~11, e1013691.
+
+\bibitem{Jos20}
+T.~A.~Joseph, L.~Shenhav, J.~B.~Xavier, E.~Halperin, and I.~Pe'er,
+\emph{Compositional Lotka--Volterra describes microbial dynamics in the simplex},
+PLoS Comput.\ Biol.\ \textbf{16} (2020), no.~5, e1007917.
+
+\bibitem{Kue15}
+S.~E.~Kuebbing, A.~T.~Classen, J.~J.~Call, J.~A.~Henning, and D.~Simberloff,
+\emph{Plant--soil interactions promote co-occurrence of three nonnative woody shrubs},
+Ecology \textbf{96} (2015), no.~8, 2289--2299.
+
+\bibitem{Log93}
+D.~O.~Logofet,
+\emph{Matrices and Graphs: Stability Problems in Mathematical Ecology},
+CRC Press, Boca Raton, FL, 1993.
+
+\bibitem{MMA20}
+D.~S.~Maynard, Z.~R.~Miller, and S.~Allesina,
+\emph{Predicting coexistence in experimental ecological communities},
+Nat.\ Ecol.\ Evol.\ \textbf{4} (2020), 91--100.
+
+\bibitem{MWC19}
+M.~R.~McLaren, A.~D.~Willis, and B.~J.~Callahan,
+\emph{Consistent and correctable bias in metagenomic sequencing experiments},
+eLife \textbf{8} (2019), e46923.
+
+\bibitem{Noe23}
+C.~Noecker, J.~Sanchez, J.~E.~Bisanz, V.~Escalante, M.~Alexander, K.~Trepka, A.~Heinken, Y.~Liu, D.~Dodd, I.~Thiele, B.~C.~DeFelice, and P.~J.~Turnbaugh,
+\emph{Systems biology elucidates the distinctive metabolic niche filled by the human gut microbe \emph{Eggerthella lenta}},
+PLoS Biol.\ \textbf{21} (2023), no.~5, e3002125.
+
+\bibitem{PV26}
+A.~Paredes-V\'azquez, E.~Balsa-Canto, and J.~R.~Banga,
+\emph{Robust calibration of generalised Lotka--Volterra models},
+npj Syst.\ Biol.\ Appl.\ \textbf{12} (2026), 193.
+
+\bibitem{Pen18}
+F.~Pennekamp, M.~Pontarp, A.~Tabi, F.~Altermatt, R.~Alther, Y.~Choffat, E.~A.~Fronhofer, P.~Ganesanandamoorthy, A.~Garnier, J.~I.~Griffiths, et al.,
+\emph{Biodiversity increases and decreases ecosystem stability},
+Nature \textbf{563} (2018), 109--112.
+
+\bibitem{Pro17}
+R.~Props, F.~M.~Kerckhof, P.~Rubbens, J.~De~Vrieze, E.~Hernandez~Sanabria, W.~Waegeman, P.~Monsieurs, F.~Hammes, and N.~Boon,
+\emph{Absolute quantification of microbial taxon abundances},
+ISME J.\ \textbf{11} (2017), 584--587.
+
+\bibitem{RC16}
+C.~Rakowski and B.~J.~Cardinale,
+\emph{Herbivores control effects of algal species richness on community biomass and stability in a laboratory microcosm experiment},
+Oikos \textbf{125} (2016), no.~11, 1627--1635.
+
+\bibitem{Rem21}
+C.~H.~Remien, M.~J.~Eckwright, and B.~J.~Ridenhour,
+\emph{Structural identifiability of the generalized Lotka--Volterra model for microbiome studies},
+R.\ Soc.\ Open Sci.\ \textbf{8} (2021), no.~7, 201378.
+
+\bibitem{SBS26}
+S.~J.~Schreiber, C.~Brennan, and J.~W.~Spaak,
+\emph{From Lotka--Volterra dynamics to community assembly: Theory, topography, and empirical applications},
+bioRxiv (2026).
+
+\bibitem{Skw23}
+A.~Skwara, P.~Lemos-Costa, Z.~R.~Miller, and S.~Allesina,
+\emph{Modelling ecological communities when composition is manipulated iteratively},
+Methods Ecol.\ Evol.\ \textbf{14} (2023), 696--707.
+
+\bibitem{Tak96}
+Y.~Takeuchi,
+\emph{Global Dynamical Properties of Lotka--Volterra Systems},
+World Scientific, Singapore, 1996.
+
+\bibitem{Van17}
+D.~Vandeputte, G.~Kathagen, K.~D'hoe, S.~Vieira-Silva, M.~Valles-Colomer, J.~Sabino, J.~Wang, R.~Y.~Tito, L.~De~Commer, Y.~Darzi, et al.,
+\emph{Quantitative microbiome profiling links gut community variation to microbial load},
+Nature \textbf{551} (2017), 507--511.
+
+\bibitem{Ven18}
+O.~S.~Venturelli, A.~C.~Carr, G.~Fisher, R.~H.~Hsu, R.~Lau, B.~P.~Bowen, S.~Hromada, T.~Northen, and A.~P.~Arkin,
+\emph{Deciphering microbial interactions in synthetic human gut microbiome communities},
+Mol.\ Syst.\ Biol.\ \textbf{14} (2018), e8157.
+
+\bibitem{XAL17}
+Y.~Xiao, M.~T.~Angulo, J.~Friedman, M.~K.~Waldor, S.~T.~Weiss, and Y.~Y.~Liu,
+\emph{Mapping the ecological networks of microbial communities},
+Nat.\ Commun.\ \textbf{8} (2017), 2042.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,662 @@
+-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
+module
+
+public import SimplexGauge.Defs.Basic
+public import Mathlib.Analysis.Convex.Basic
+public import Mathlib.Topology.Algebra.Module.Basic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import SimplexGauge.Proofs.Cone
+public import SimplexGauge.Proofs.Interval
+public import SimplexGauge.Proofs.Trace
+public import SimplexGauge.Proofs.Volume
+public import SimplexGauge.Proofs.Gauge
+public import SimplexGauge.Proofs.Twins
+public import SimplexGauge.Proofs.Volterra
+public import SimplexGauge.Proofs.Monoculture
+public import SimplexGauge.Proofs.Singular
+public import SimplexGauge.Proofs.Six
+public import SimplexGauge.Proofs.BiasCertificates
+public import SimplexGauge.Proofs.FiberSigns
+public import SimplexGauge.Proofs.SingletonDesign
+public import SimplexGauge.Proofs.GaugeAlgebra
+public import SimplexGauge.Proofs.BiasLimit
+public import SimplexGauge.Proofs.Rayleigh
+public import SimplexGauge.Proofs.Calibration
+public import SimplexGauge.Proofs.DualityGenericity
+public import SimplexGauge.Proofs.Lyapunov
+
+/-!
+# Paper statements for "Relative Abundances and Monocultures Cannot Distinguish Globally Stable
+Competition from Mutualism"
+
+One theorem per claim, named by the paper's numbering; CLAIM_MAP.tsv maps each to the printed text.
+Bodies link to proofs in `SimplexGauge/Proofs/`.
+-/
+
+@[expose] public section
+
+namespace SimplexGauge
+
+open Matrix MeasureTheory
+
+variable {n : ℕ}
+
+/-! ## §1.3 Notation and steady-state setup -/
+
+/-- §1.3: for nonzero growth rates (in particular `r > 0`; Remark 3.3 uses
+`r_i ≠ 0`), the equilibria of `(r, A)` are exactly the equilibria of the normalized matrix
+`B_ij = -A_ij / r_i` (`B_SS x_S(S) = 𝟏_S`), and the normalized invasion rates satisfy
+`g_l(S) / r_l = 1 - (B x(S))_l`. -/
+theorem setup_normalized (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ) (hr : ∀ i, r i ≠ 0)
+    (x : Fin n → ℝ) :
+    (IsEquilibrium r A x ↔ IsBEquilibrium (normalized r A) x) ∧
+      ∀ l, growth r A x l / r l = 1 - (normalized r A *ᵥ x) l :=
+  setup_normalized_proof r A hr x
+
+/-- §1.3: `Π_{𝒢^⊥}(B) = (I - 𝟏𝟏ᵀ/n) B` is the Frobenius-orthogonal projection onto
+`𝒢^⊥`: it lies in `𝒢^⊥`, `B - Π_{𝒢^⊥}(B)` lies in `𝒢`, and `𝒢^⊥` is exactly the set of matrices
+Frobenius-orthogonal to `𝒢`. -/
+theorem setup_projection (B : Matrix (Fin n) (Fin n) ℝ) :
+    InGaugePerp (projPerp B) ∧ IsGauge (B - projPerp B) ∧
+      ∀ Δ : Matrix (Fin n) (Fin n) ℝ,
+        InGaugePerp Δ ↔ ∀ M : Matrix (Fin n) (Fin n) ℝ, IsGauge M → ∑ i, ∑ j, M i j * Δ i j = 0 :=
+  setup_projection_proof B
+
+/-! ## §2 Projective rank-one gauge group and globally stable twins -/
+
+/-- Theorem 2.1: for `α > 0`, `Φ_{α,c}(x) = x / (α + cᵀ x)` is a bijection
+`𝒟_{α,c} → 𝒟̃_c` with inverse `x̃ ↦ α x̃ / (1 - cᵀ x̃)`. -/
+theorem thm_2_1_phi_bijective (α : ℝ) (hα : 0 < α) (c : Fin n → ℝ) :
+    Set.BijOn (phi α c) (domD α c) (domDt c) ∧
+      Set.InvOn (phiInv α c) (phi α c) (domD α c) (domDt c) :=
+  thm_2_1_phi_bijective_proof α hα c
+
+/-- Theorem 2.1(1): for every `x ∈ 𝒟_{α,c}`,
+`r̃ + Ã Φ_{α,c}(x) = α / (α + cᵀ x) · S_r (r + A x)`, for arbitrary `r ∈ ℝⁿ`. -/
+theorem thm_2_1_identity (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (hα : 0 < α)
+    (s c : Fin n → ℝ) (hs : ∀ i, 0 < s i) (x : Fin n → ℝ) (hx : x ∈ domD α c) :
+    gaugeR s r + gaugeA α s r c A *ᵥ phi α c x =
+      (α / (α + c ⬝ᵥ x)) • gaugeR s (r + A *ᵥ x) :=
+  thm_2_1_identity_proof r A α hα s c hs x hx
+
+/-- Theorem 2.1: when `r_i > 0` for all `i`, the normalized matrix transforms as
+`B̃ = α B + 𝟏 cᵀ`, independently of `S_r`. -/
+theorem thm_2_1_normalized (r : Fin n → ℝ) (hr : ∀ i, 0 < r i) (A : Matrix (Fin n) (Fin n) ℝ)
+    (α : ℝ) (s c : Fin n → ℝ) (hs : ∀ i, 0 < s i) :
+    normalized (gaugeR s r) (gaugeA α s r c A) = gaugeB α (normalized r A) c :=
+  thm_2_1_normalized_proof r hr A α s c hs
+
+/-- Theorem 2.1(2), first part: an equilibrium `x(S) ∈ 𝒟_{α,c}` of `(r, A)` maps to an
+equilibrium `x̃(S) = Φ_{α,c}(x(S)) ∈ 𝒟̃_c` of `(r̃, Ã)` with the same support and relative abundances;
+the invasion rates are rescaled, `g̃_l(S) = α s_l / (α + cᵀ x(S)) · g_l(S)`, so their signs agree;
+and saturation is preserved. -/
+theorem thm_2_1_equilibrium_map (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ) (α : ℝ)
+    (hα : 0 < α) (s c : Fin n → ℝ) (hs : ∀ i, 0 < s i) (x : Fin n → ℝ)
+    (hx : IsEquilibrium r A x) (hD : 0 < α + c ⬝ᵥ x) :
+    IsEquilibrium (gaugeR s r) (gaugeA α s r c A) (phi α c x) ∧ phi α c x ∈ domDt c ∧
+      (∀ i, phi α c x i ≠ 0 ↔ x i ≠ 0) ∧ composition (phi α c x) = composition x ∧
+      (∀ l, growth (gaugeR s r) (gaugeA α s r c A) (phi α c x) l =
+        α * s l / (α + c ⬝ᵥ x) * growth r A x l) ∧
+      (∀ l, SignType.sign (growth (gaugeR s r) (gaugeA α s r c A) (phi α c x) l) =
+        SignType.sign (growth r A x l)) ∧
+      (IsSaturated r A x ↔ IsSaturated (gaugeR s r) (gaugeA α s r c A) (phi α c x)) :=
+  thm_2_1_equilibrium_map_proof r A α hα s c hs x hx hD
+
+/-- Theorem 2.1(2), second part: `Φ_{α,c}` induces an exact bijection between all
+equilibria and all saturated LCP equilibria of `(r, A)` and `(r̃, Ã)`, over all supports, if and only
+if two-sided admissibility holds. -/
+theorem thm_2_1_bijection_iff (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (hα : 0 < α)
+    (s c : Fin n → ℝ) (hs : ∀ i, 0 < s i) :
+    GaugeBijection r A α s c ↔ TwoSidedAdmissible r A α s c :=
+  thm_2_1_bijection_iff_proof r A α hα s c hs
+
+/-- Theorem 2.2(1), first claim: if `B̃ = α B + 𝟏 cᵀ` is Volterra–Goh
+diagonally stable, then `α + cᵀ x(S) > 0` for every positive equilibrium `x(S)` of `B` on a
+nonempty subset `S`. (The printed `α ≠ 0` is not needed.) -/
+theorem thm_2_2_1_positive (B : Matrix (Fin n) (Fin n) ℝ) (α : ℝ) (c : Fin n → ℝ)
+    (hst : VGStable (gaugeB α B c)) (x : Fin n → ℝ) (hx : IsBEquilibrium B x) (hne : x ≠ 0) :
+    0 < α + c ⬝ᵥ x :=
+  thm_2_2_1_positive_proof B α c hst x hx hne
+
+/-- Theorem 2.2(1), second claim: for `r > 0`, if both `B` and
+`B̃ = α B + 𝟏 cᵀ` are Volterra–Goh diagonally stable (possibly with different `D`) and `α > 0`, then
+two-sided admissibility holds automatically and `Φ_{α,c}` is an exact bijection of the saturated
+LCP assembly graph. (The global asymptotic stability clause is `thm_2_2_1_global_stability`.) -/
+theorem thm_2_2_1_admissible (r : Fin n → ℝ) (hr : ∀ i, 0 < r i) (A : Matrix (Fin n) (Fin n) ℝ)
+    (α : ℝ) (hα : 0 < α) (s c : Fin n → ℝ) (hs : ∀ i, 0 < s i)
+    (hB : VGStable (normalized r A)) (hBt : VGStable (gaugeB α (normalized r A) c)) :
+    TwoSidedAdmissible r A α s c ∧ GaugeBijection r A α s c :=
+  thm_2_2_1_admissible_proof r hr A α hα s c hs hB hBt
+
+/-- Theorem 2.2(1), last clause (Goh's Lyapunov function): if `B` is Volterra–Goh diagonally stable,
+`r > 0`, and `x` is a positive equilibrium of `B` on its support `S`, then `x` is globally
+asymptotically stable on the open face `ℝ_{>0}^S` for the flow `ẏ_i = r_i y_i (1 - (B y)_i)`: every
+solution that stays in the face for `t ≥ 0` converges to `x`, and solutions that start close to `x`
+stay close for all `t ≥ 0`. (Applied to `B̃`, this is the printed clause for every `x̃(S)`.) -/
+theorem thm_2_2_1_global_stability (r : Fin n → ℝ) (hr : ∀ i, 0 < r i)
+    (B : Matrix (Fin n) (Fin n) ℝ) (hB : VGStable B) (x : Fin n → ℝ) (hx : IsBEquilibrium B x)
+    (S : Finset (Fin n)) (hxS : ∀ i, 0 < x i ↔ i ∈ S) :
+    (∀ y : ℝ → Fin n → ℝ, ContinuousOn y (Set.Ici 0) →
+      (∀ t, 0 ≤ t → ∀ i, 0 < y t i ↔ i ∈ S) → (∀ t, 0 ≤ t → ∀ i, i ∉ S → y t i = 0) →
+      (∀ t, 0 < t → ∀ i ∈ S, HasDerivAt (fun s => y s i) (r i * y t i * (1 - (B *ᵥ y t) i)) t) →
+      Filter.Tendsto y Filter.atTop (nhds x)) ∧
+    ∀ ε > 0, ∃ δ > 0, ∀ y : ℝ → Fin n → ℝ, ContinuousOn y (Set.Ici 0) →
+      (∀ t, 0 ≤ t → ∀ i, 0 < y t i ↔ i ∈ S) → (∀ t, 0 ≤ t → ∀ i, i ∉ S → y t i = 0) →
+      (∀ t, 0 < t → ∀ i ∈ S, HasDerivAt (fun s => y s i) (r i * y t i * (1 - (B *ᵥ y t) i)) t) →
+      dist (y 0) x < δ → ∀ t, 0 ≤ t → dist (y t) x < ε :=
+  thm_2_2_1_global_stability_proof r hr B hB x hx S hxS
+
+/-- Theorem 2.2(2): for `n ≥ 2`, `γ > 0`, `0 < μ < 1/n`, `r = 𝟏` and
+`c = -(γ + μ) 𝟏`: `B_comp = I + γ 𝟏𝟏ᵀ` (`A_ij = -γ`, `i ≠ j`) shifts to the mutualistic
+`B̃_mut = B_comp + 𝟏 cᵀ = I - μ 𝟏𝟏ᵀ` (`Ã_ij = μ`); both are strictly Volterra–Goh stable with
+`D = I`, with eigenvalues `{1, 1 + nγ}` and `{1, 1 - nμ}`; every nonempty subset coexists in both
+with composition `p(S) = |S|⁻¹ 𝟏_S`; and the two systems share all equilibria, compositions,
+invasion signs and saturated LCP graphs through `Φ_{1,c}`. -/
+theorem thm_2_2_2_twins (hn : 2 ≤ n) (γ μ : ℝ) (hγ : 0 < γ) (hμ : 0 < μ) (hμn : μ < 1 / n) :
+    gaugeB 1 (1 + γ • allOnes n) (-(γ + μ) • ones n) = 1 - μ • allOnes n ∧
+      (∀ i j : Fin n, i ≠ j → (-(1 + γ • allOnes n)) i j = -γ ∧ (-(1 - μ • allOnes n)) i j = μ) ∧
+      ((1 + γ • allOnes n) + (1 + γ • allOnes n)ᵀ).PosDef ∧
+      ((1 - μ • allOnes n) + (1 - μ • allOnes n)ᵀ).PosDef ∧
+      (1 + γ • allOnes n) *ᵥ ones n = (1 + n * γ) • ones n ∧
+      (1 - μ • allOnes n) *ᵥ ones n = (1 - n * μ) • ones n ∧
+      (∀ v : Fin n → ℝ, ∑ i, v i = 0 →
+        (1 + γ • allOnes n) *ᵥ v = v ∧ (1 - μ • allOnes n) *ᵥ v = v) ∧
+      (∀ S : Finset (Fin n), S.Nonempty →
+        Coexisting (1 + γ • allOnes n) S ∧ Coexisting (1 - μ • allOnes n) S) ∧
+      (∀ x, IsBEquilibrium (1 + γ • allOnes n) x → x ≠ 0 →
+        composition x = ((Finset.univ.filter (fun i => x i ≠ 0)).card : ℝ)⁻¹ •
+          ind (Finset.univ.filter (fun i => x i ≠ 0))) ∧
+      (∀ x, IsBEquilibrium (1 - μ • allOnes n) x → x ≠ 0 →
+        composition x = ((Finset.univ.filter (fun i => x i ≠ 0)).card : ℝ)⁻¹ •
+          ind (Finset.univ.filter (fun i => x i ≠ 0))) ∧
+      GaugeBijection (ones n) (-(1 + γ • allOnes n)) 1 (ones n) (-(γ + μ) • ones n) :=
+  thm_2_2_2_twins_proof hn γ μ hγ hμ hμn
+
+/-- Theorem 2.2(3): for any fixed `D = diag(d) ≻ 0`, the diagonally stable gauge
+slice `{(α, c) : α > 0, D(αB + 𝟏cᵀ) + (αB + 𝟏cᵀ)ᵀ D ≻ 0}` is an open convex cone. -/
+theorem thm_2_2_3_lmi_cone (B : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ) (hd : ∀ i, 0 < d i) :
+    IsOpen (lmiSlice B d) ∧ Convex ℝ (lmiSlice B d) ∧
+      ∀ t : ℝ, 0 < t → ∀ pc ∈ lmiSlice B d, t • pc ∈ lmiSlice B d :=
+  thm_2_2_3_lmi_cone_proof B d hd
+
+/-- Theorem 2.3(1): let `B ∉ 𝒢` realize the compositions `p(S)`, `S ∈ ℱ`,
+with biomasses `N(S) > 0`, and let `dim ker ℒ_ℱ = 1`. A matrix `B̃ ∉ 𝒢` realizes the same
+compositions with positive biomasses if and only if `B̃ = α B + 𝟏 cᵀ` with `α ≠ 0` and
+`α / N(S) + cᵀ p(S) > 0` for all `S ∈ ℱ`. -/
+theorem thm_2_3_1_converse (B : Matrix (Fin n) (Fin n) ℝ) (hB : ¬ IsGauge B)
+    (F : Finset (Finset (Fin n))) (p : Finset (Fin n) → Fin n → ℝ) (hp : IsCompositionFamily F p)
+    (N : Finset (Fin n) → ℝ) (hN : RealizesWith B F p N) (hker : KernelIsLine F p)
+    (Bt : Matrix (Fin n) (Fin n) ℝ) (hBt : ¬ IsGauge Bt) :
+    (∃ Nt, RealizesWith Bt F p Nt) ↔
+      ∃ α : ℝ, ∃ c : Fin n → ℝ, α ≠ 0 ∧ Bt = gaugeB α B c ∧ ∀ S ∈ F, 0 < α / N S + c ⬝ᵥ p S :=
+  thm_2_3_1_converse_proof B hB F p hp N hN hker Bt hBt
+
+/-- Theorem 2.3 ("uniquely"): for `B ∉ 𝒢` the representation `B̃ = α B + 𝟏 cᵀ` is unique. -/
+theorem thm_2_3_unique (B : Matrix (Fin n) (Fin n) ℝ) (hB : ¬ IsGauge B) (α α' : ℝ)
+    (c c' : Fin n → ℝ) (h : gaugeB α B c = gaugeB α' B c') : α = α' ∧ c = c' :=
+  thm_2_3_unique_proof B hB α α' c c' h
+
+/-- Theorem 2.3(2a): if `B̃ = α B + 𝟏 cᵀ` realizes the compositions with
+biomasses `Ñ(S) > 0` and matches one nonzero normalized invasion sign
+`sgn(g̃_l(S)/r̃_l) = sgn(g_l(S)/r_l) ≠ 0` (`g_l(S)/r_l = 1 - N(S)(B p(S))_l`), then `α > 0`. -/
+theorem thm_2_3_2a_sign (B : Matrix (Fin n) (Fin n) ℝ) (F : Finset (Finset (Fin n)))
+    (p : Finset (Fin n) → Fin n → ℝ) (hp : IsCompositionFamily F p) (N : Finset (Fin n) → ℝ)
+    (hN : RealizesWith B F p N) (α : ℝ) (c : Fin n → ℝ) (Nt : Finset (Fin n) → ℝ)
+    (hNt : RealizesWith (gaugeB α B c) F p Nt) (S : Finset (Fin n)) (hS : S ∈ F) (l : Fin n)
+    (hsign : SignType.sign (1 - Nt S * (gaugeB α B c *ᵥ p S) l) =
+      SignType.sign (1 - N S * (B *ᵥ p S) l))
+    (hne : SignType.sign (1 - N S * (B *ᵥ p S) l) ≠ 0) : 0 < α :=
+  thm_2_3_2a_sign_proof B F p hp N hN α c Nt hNt S hS l hsign hne
+
+/-- Theorem 2.3(2b): if `B` and `B̃ = α B + 𝟏 cᵀ` are both Volterra–Goh
+diagonally stable and some even-cardinality `S ∈ ℱ` carries the positive equilibrium
+`x(S) = N(S) p(S)` of `B`, then `α > 0`. -/
+theorem thm_2_3_2b_even (B : Matrix (Fin n) (Fin n) ℝ) (F : Finset (Finset (Fin n)))
+    (p : Finset (Fin n) → Fin n → ℝ) (hp : IsCompositionFamily F p) (N : Finset (Fin n) → ℝ)
+    (hN : RealizesWith B F p N) (α : ℝ) (c : Fin n → ℝ) (hstB : VGStable B)
+    (hstBt : VGStable (gaugeB α B c)) (S : Finset (Fin n)) (hS : S ∈ F) (heven : Even S.card) :
+    0 < α :=
+  thm_2_3_2b_even_proof B F p hp N hN α c hstB hstBt S hS heven
+
+/-- Remark 2.4, first example: for `n = 2`, `B = 𝟏𝟏ᵀ ∈ 𝒢` realizes
+`p({1,2}) = (1/2, 1/2)` with `dim ker ℒ_ℱ = 1` and `Π_{𝒢^⊥}(B) = 0`, while `B̃ = I₂ ∉ 𝒢` reproduces the
+same composition outside `α B + 𝒢`. -/
+theorem rem_2_4_rank_one :
+    IsGauge (allOnes 2) ∧ projPerp (allOnes 2) = 0 ∧
+      IsCompositionFamily {Finset.univ} (fun _ => ![1 / 2, 1 / 2]) ∧
+      RealizesWith (allOnes 2) {Finset.univ} (fun _ => ![1 / 2, 1 / 2]) (fun _ => 1) ∧
+      KernelIsLine {Finset.univ} (fun _ => ![(1 : ℝ) / 2, 1 / 2]) ∧
+      ¬ IsGauge (1 : Matrix (Fin 2) (Fin 2) ℝ) ∧
+      RealizesWith 1 {Finset.univ} (fun _ => ![1 / 2, 1 / 2]) (fun _ => 2) ∧
+      ∀ (α : ℝ) (c : Fin 2 → ℝ), (1 : Matrix (Fin 2) (Fin 2) ℝ) ≠ gaugeB α (allOnes 2) c :=
+  rem_2_4_rank_one_proof
+
+/-- Remark 2.4, second example: for `n = 2`, `B = [[1,2],[0,1]]` (`D₁ = diag(1,5)`) and
+`B̃ = -B + 𝟏 (3, 5/2) = [[2,1/2],[3,3/2]]` (`α = -1`, `D₂ = diag(3,1)`) are both strictly
+diagonally stable, and neither has a coexisting pair. -/
+theorem rem_2_4_odd_example :
+    gaugeB (-1) !![1, 2; 0, 1] ![3, 5 / 2] = !![2, 1 / 2; 3, 3 / 2] ∧
+      (diagonal ![1, 5] * !![(1 : ℝ), 2; 0, 1] + (!![(1 : ℝ), 2; 0, 1])ᵀ * diagonal ![1, 5]).PosDef ∧
+      (diagonal ![3, 1] * !![(2 : ℝ), 1 / 2; 3, 3 / 2] +
+        (!![(2 : ℝ), 1 / 2; 3, 3 / 2])ᵀ * diagonal ![3, 1]).PosDef ∧
+      ¬ Coexisting !![(1 : ℝ), 2; 0, 1] Finset.univ ∧
+      ¬ Coexisting !![(2 : ℝ), 1 / 2; 3, 3 / 2] Finset.univ :=
+  rem_2_4_odd_example_proof
+
+/-- §2.1 exact rational check, the `n = 6` instance of Theorem 3.1(2): at `γ = 1/4` and
+`α = 7/5`, the ray joins `A_ij = -1/4` to `Ã_ij = 3/20`, both matrices are strictly diagonally stable
+with smallest eigenvalues `1` and `1/2`, all six carrying capacities are `K_i = 4/5`, `α` is
+two-sidedly admissible, and all `63` compositions and `186` invasion signs (pairs `(S, l)`,
+`l ∉ S`) are shared. -/
+theorem sec2_rational_check_n6 :
+    (∀ i j : Fin 6, i ≠ j → (-(1 + (1 / 4 : ℝ) • allOnes 6)) i j = -1 / 4 ∧
+      (-monoRay (1 + (1 / 4 : ℝ) • allOnes 6) (7 / 5)) i j = 3 / 20) ∧
+      (1 + (1 / 4 : ℝ) • allOnes 6) *ᵥ ones 6 = (5 / 2 : ℝ) • ones 6 ∧
+      monoRay (1 + (1 / 4 : ℝ) • allOnes 6) (7 / 5) *ᵥ ones 6 = (1 / 2 : ℝ) • ones 6 ∧
+      (∀ v : Fin 6 → ℝ, ∑ i, v i = 0 → (1 + (1 / 4 : ℝ) • allOnes 6) *ᵥ v = v ∧
+        monoRay (1 + (1 / 4 : ℝ) • allOnes 6) (7 / 5) *ᵥ v = (7 / 5 : ℝ) • v) ∧
+      (∀ i, (monoRay (1 + (1 / 4 : ℝ) • allOnes 6) (7 / 5) i i)⁻¹ = 4 / 5) ∧
+      (7 / 5 : ℝ) ∈ admSet (1 + (1 / 4 : ℝ) • allOnes 6) ∧
+      (Finset.univ.filter (fun S : Finset (Fin 6) => S.Nonempty)).card = 63 ∧
+      (∑ S ∈ Finset.univ.filter (fun S : Finset (Fin 6) => S.Nonempty),
+        (Finset.univ \ S).card) = 186 :=
+  sec2_rational_check_n6_proof
+
+/-! ## §3 Monoculture blindness and sharp internal spike-in thresholds -/
+
+/-- Theorem 3.1, main statement: for `B ∉ 𝒢` with `K_i = 1/B_ii > 0`, the ray
+`B̃(α) = α B + (1-α) 𝟏 kᵀ` keeps every monoculture carrying capacity (`B̃(α)_ii = B_ii`), is the
+gauge transform with `c = (1-α) k` (`Ã = -B̃(α)` at `r = 𝟏`, `S_r = I`), is nonconstant
+(injective in `α`), and every `α ∈ I_adm(B)` preserves all coexisting compositions, invasion signs
+and the saturated LCP assembly graph. -/
+theorem thm_3_1_ray (B : Matrix (Fin n) (Fin n) ℝ) (hdiag : ∀ i, 0 < B i i) (hB : ¬ IsGauge B) :
+    (∀ α i, monoRay B α i i = B i i) ∧
+      (∀ α, gaugeA α (ones n) (ones n) ((1 - α) • fun j => B j j) (-B) = -monoRay B α) ∧
+      (∀ α β, monoRay B α = monoRay B β → α = β) ∧
+      ∀ α ∈ admSet B, GaugeBijection (ones n) (-B) α (ones n) ((1 - α) • fun j => B j j) :=
+  thm_3_1_ray_proof B hdiag hB
+
+/-- Theorem 3.1(1), first claim: if `B_SS` is nonsingular on every coexisting
+subset, then `I_adm(B)` contains an interval `[1, 1 + ε)`. -/
+theorem thm_3_1_1_right (B : Matrix (Fin n) (Fin n) ℝ) (hdiag : ∀ i, 0 < B i i)
+    (hB : ¬ IsGauge B) (hnonsing : ∀ S, Coexisting B S → IsUnit (block B S).det) :
+    ∃ ε > 0, Set.Ico 1 (1 + ε) ⊆ admSet B :=
+  thm_3_1_1_right_proof B hdiag hB hnonsing
+
+/-- Theorem 3.1(1), second claim: if every nonempty principal block `B_SS` is
+nonsingular with `(B_SS⁻¹ 𝟏_S)_i ≠ 0` for all `i ∈ S`, then `I_adm(B)` contains an open interval
+`(1 - ε, 1 + ε)`. -/
+theorem thm_3_1_1_two_sided (B : Matrix (Fin n) (Fin n) ℝ) (hdiag : ∀ i, 0 < B i i)
+    (hB : ¬ IsGauge B)
+    (hnondeg : ∀ S : Finset (Fin n), S.Nonempty →
+      IsUnit (block B S).det ∧ ∀ i, ((block B S)⁻¹ *ᵥ fun _ => (1 : ℝ)) i ≠ 0) :
+    ∃ ε > 0, Set.Ioo (1 - ε) (1 + ε) ⊆ admSet B :=
+  thm_3_1_1_two_sided_proof B hdiag hB hnondeg
+
+/-- Theorem 3.1, proof of (1): for `B = [[1,-1],[-1,1]]` (`B ∉ 𝒢`, `K_i = 1`), the shifted
+matrix has the spurious positive equilibrium `(1,1)/(2-2α)` for `0 < α < 1`, and
+`I_adm(B) = [1, ∞)`. -/
+theorem thm_3_1_singular_example :
+    ¬ IsGauge !![(1 : ℝ), -1; -1, 1] ∧
+      (∀ α : ℝ, 0 < α → α < 1 →
+        IsBEquilibrium (monoRay !![(1 : ℝ), -1; -1, 1] α) ((2 - 2 * α)⁻¹ • ones 2) ∧
+          0 < (2 - 2 * α)⁻¹) ∧
+      admSet !![(1 : ℝ), -1; -1, 1] = Set.Ici 1 :=
+  thm_3_1_singular_example_proof
+
+/-- Theorem 3.1(2), with unit growth rates `r = 𝟏` (so `A = -B`): for `n ≥ 2`,
+`γ > 0` and `1 + γ < α < n(1+γ)/(n-1)`, `α ∈ I_adm(B_comp)` for `B_comp = I + γ 𝟏𝟏ᵀ`; the ray flips
+every off-diagonal interaction from `A_ij = -γ` to `Ã_ij = α - 1 - γ > 0`; `B̃(α)` is strictly
+Volterra–Goh stable with `D = I` (eigenvalues `α` on `𝟏^⊥` and `n(1+γ) - (n-1)α` on `𝟏`); all
+compositions, invasion signs and the saturated LCP graph are preserved; and every carrying capacity
+stays `K_i = (1+γ)⁻¹`. (Global asymptotic stability: `thm_2_2_1_global_stability` applied to `B̃(α)`.) -/
+theorem thm_3_1_2_competitive (hn : 2 ≤ n) (γ : ℝ) (hγ : 0 < γ) (α : ℝ) (hα1 : 1 + γ < α)
+    (hα2 : α < n * (1 + γ) / (n - 1)) :
+    α ∈ admSet (1 + γ • allOnes n) ∧
+      GaugeBijection (ones n) (-(1 + γ • allOnes n)) α (ones n)
+        ((1 - α) • fun j => (1 + γ • allOnes n) j j) ∧
+      (∀ i j : Fin n, i ≠ j → (-(1 + γ • allOnes n)) i j = -γ ∧
+        (-monoRay (1 + γ • allOnes n) α) i j = α - 1 - γ ∧ 0 < α - 1 - γ) ∧
+      (monoRay (1 + γ • allOnes n) α + (monoRay (1 + γ • allOnes n) α)ᵀ).PosDef ∧
+      monoRay (1 + γ • allOnes n) α *ᵥ ones n = (n * (1 + γ) - (n - 1) * α) • ones n ∧
+      (∀ v : Fin n → ℝ, ∑ i, v i = 0 → monoRay (1 + γ • allOnes n) α *ᵥ v = α • v) ∧
+      ∀ i, (monoRay (1 + γ • allOnes n) α i i)⁻¹ = (1 + γ)⁻¹ :=
+  thm_3_1_2_competitive_proof hn γ hγ α hα1 hα2
+
+/-- Theorem 3.1, proof of (2): for `B = [[1,2],[2,1]]` the off-diagonal entries of the
+ray stay `1 + α > 0` for every `α > 0`. -/
+theorem thm_3_1_noflip_example (α : ℝ) (hα : 0 < α) :
+    monoRay !![(1 : ℝ), 2; 2, 1] α 0 1 = 1 + α ∧ monoRay !![(1 : ℝ), 2; 2, 1] α 1 0 = 1 + α ∧
+      0 < 1 + α :=
+  thm_3_1_noflip_example_proof α hα
+
+/-- Theorem 3.2, spike-in measurement (3.2): with read counts proportional to
+`w_j x_j` and `w_sp x_sp` (common positive factor `κ`), `N̂_sp(S) = x_sp ∑_{j ∈ S} R_j / R_sp`
+equals `N_obs(S) / w_sp`. -/
+theorem thm_3_2_spikein_measurement (S : Finset (Fin n)) (w x : Fin n → ℝ)
+    (hsupp : ∀ j, x j ≠ 0 → j ∈ S) (wsp xsp κ : ℝ) (hwsp : 0 < wsp) (hxsp : 0 < xsp) (hκ : 0 < κ)
+    (R : Fin n → ℝ) (Rsp : ℝ) (hR : ∀ j, R j = κ * w j * x j) (hRsp : Rsp = κ * wsp * xsp) :
+    xsp * (∑ j ∈ S, R j) / Rsp = obsBiomass w x / wsp :=
+  thm_3_2_spikein_measurement_proof S w x hsupp wsp xsp κ hwsp hxsp hκ R Rsp hR hRsp
+
+/-- Theorem 3.2(1): with `r > 0`, sequencing efficiencies `w > 0`, spike-in
+efficiency `w_sp > 0`, and the contrast ray `Δ^{(w)}` fixed up to positive scale
+(`Π_{𝒢^⊥}(B W⁻¹) = κ Δ`, `κ > 0`): `B̃^{(w)} = w_sp B W⁻¹ = α̃ Δ + 𝟏 c̃ᵀ` with `α̃ > 0`, the spike-in
+data obey `Q_ℳ θ = y_ℳ` (`y_S = w_sp / N_obs(S)`), and
+`sgn(B̃^{(w)}_ij) = sgn(B_ij) = -sgn(A_ij)` for all `i, j`, with no dependence on `w` or `w_sp`. -/
+theorem thm_3_2_1_calibration {m : ℕ} (r : Fin n → ℝ) (hr : ∀ i, 0 < r i)
+    (A : Matrix (Fin n) (Fin n) ℝ) (w : Fin n → ℝ) (hw : ∀ j, 0 < w j) (wsp : ℝ) (hwsp : 0 < wsp)
+    (Δ : Matrix (Fin n) (Fin n) ℝ) (κ : ℝ) (hκ : 0 < κ)
+    (hΔ : projPerp (biasMatrix (normalized r A) w) = κ • Δ)
+    (S : Fin m → Finset (Fin n)) (x : Fin m → Fin n → ℝ)
+    (hx : ∀ a, IsBEquilibrium (normalized r A) (x a)) (hS : ∀ a i, 0 < x a i ↔ i ∈ S a)
+    (hne : ∀ a, (S a).Nonempty) :
+    ∃ α : ℝ, 0 < α ∧ ∃ c : Fin n → ℝ,
+      wsp • biasMatrix (normalized r A) w = gaugeB α Δ c ∧
+      designQ Δ S (fun a => obsComposition w (x a)) *ᵥ theta c α =
+        (fun a => wsp / obsBiomass w (x a)) ∧
+      ∀ i j, SignType.sign ((wsp • biasMatrix (normalized r A) w) i j) =
+          SignType.sign (normalized r A i j) ∧
+        SignType.sign (normalized r A i j) = -SignType.sign (A i j) :=
+  thm_3_2_1_calibration_proof r hr A w hw wsp hwsp Δ κ hκ hΔ S x hx hS hne
+
+/-- Theorem 3.2(1), last sentence: the positive row scales `S_r` (the growth rates) are
+unidentifiable from equilibria alone: `(S_r r, S_r A)` has the same normalized matrix and the same
+equilibria as `(r, A)`. -/
+theorem thm_3_2_1_rates (r : Fin n → ℝ) (hr : ∀ i, r i ≠ 0) (A : Matrix (Fin n) (Fin n) ℝ)
+    (s : Fin n → ℝ) (hs : ∀ i, 0 < s i) :
+    normalized (gaugeR s r) (Matrix.of fun i j => s i * A i j) = normalized r A ∧
+      ∀ x, IsEquilibrium (gaugeR s r) (Matrix.of fun i j => s i * A i j) x ↔
+        IsEquilibrium r A x :=
+  thm_3_2_1_rates_proof r hr A s hs
+
+/-- Theorem 3.2(2), uniqueness: when `Q_ℳ θ = y_ℳ` holds with `α̃ ≠ 0`, the subset
+`ℳ` determines `θ` uniquely iff `rank(Q_ℳ) = n + 1`; equivalently `rank(P^obs_ℳ) = n` and
+`y_ℳ ∉ range(P^obs_ℳ)`; and then `m ≥ n + 1`. -/
+theorem thm_3_2_2_rank {m : ℕ} (Δ : Matrix (Fin n) (Fin n) ℝ) (S : Fin m → Finset (Fin n))
+    (P : Fin m → Fin n → ℝ) (y : Fin m → ℝ) (c : Fin n → ℝ) (α : ℝ) (hα : α ≠ 0)
+    (hsol : designQ Δ S P *ᵥ theta c α = y) :
+    ({θ | designQ Δ S P *ᵥ θ = y}.Subsingleton ↔ (designQ Δ S P).rank = n + 1) ∧
+      ((designQ Δ S P).rank = n + 1 ↔
+        (designP P).rank = n ∧ y ∉ Set.range (designP P).mulVec) ∧
+      ((designQ Δ S P).rank = n + 1 → n + 1 ≤ m) :=
+  thm_3_2_2_rank_proof Δ S P y c α hα hsol
+
+/-- Theorem 3.2(2), sign ambiguity: on the admissible calibration fiber
+`{θ : Q_ℳ θ = y_ℳ, α̃ > 0, R θ > 0}` (with `R = Q_ℱ` the constraints `Ñ(S) > 0`), an entry
+`B̃_ij(θ) = α̃ Δ_ij + c̃_j` affected by `ker Q_ℳ` is magnitude-unidentifiable, and it takes both strict
+signs on the fiber if and only if the fiber meets the hyperplane `B̃_ij = 0`. -/
+theorem thm_3_2_2_sign_ambiguity {m k : ℕ} (Q : Matrix (Fin m) (Fin n ⊕ Unit) ℝ) (y : Fin m → ℝ)
+    (R : Matrix (Fin k) (Fin n ⊕ Unit) ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n)
+    (hker : ∃ v, Q *ᵥ v = 0 ∧ fiberEntry Δ i j v ≠ 0) :
+    ((calibFiber Q y R).Nonempty →
+        ∃ θ₁ ∈ calibFiber Q y R, ∃ θ₂ ∈ calibFiber Q y R, fiberEntry Δ i j θ₁ ≠ fiberEntry Δ i j θ₂) ∧
+      ((∃ θ₁ ∈ calibFiber Q y R, ∃ θ₂ ∈ calibFiber Q y R,
+          fiberEntry Δ i j θ₁ < 0 ∧ 0 < fiberEntry Δ i j θ₂) ↔
+        ∃ θ ∈ calibFiber Q y R, fiberEntry Δ i j θ = 0) :=
+  thm_3_2_2_sign_ambiguity_proof Q y R Δ i j hker
+
+/-- Theorem 3.2(2), last sentence, for the calibration consisting of all `n` monocultures: for
+`B_comp = I + γ 𝟏𝟏ᵀ` (`n ≥ 2`, `γ > 0`) with any efficiencies `w > 0`, `w_sp > 0` and any positive
+scale of the contrast ray, the design has rank `n < n + 1`, and for every family of observed nonempty
+subsets `S_b` (constraints `Ñ(S_b) > 0` on the compositions of `B_comp`) every off-diagonal entry `B̃_ij`
+takes both strict signs on the admissible fiber. -/
+theorem thm_3_2_2_comp_example (hn : 2 ≤ n) (γ : ℝ) (hγ : 0 < γ) (w : Fin n → ℝ)
+    (hw : ∀ j, 0 < w j) (wsp κ : ℝ) (hwsp : 0 < wsp) (hκ : 0 < κ) (Δ : Matrix (Fin n) (Fin n) ℝ)
+    (hΔ : projPerp (biasMatrix (1 + γ • allOnes n) w) = κ • Δ) {k : ℕ}
+    (T : Fin k → Finset (Fin n)) (hT : ∀ b, (T b).Nonempty) :
+    (designQ Δ (fun a : Fin n => {a})
+        (fun a => obsComposition w (fun l => if l = a then (1 + γ)⁻¹ else 0))).rank = n ∧
+      ∀ i j : Fin n, i ≠ j →
+        ∃ θ₁ ∈ calibFiber (designQ Δ (fun a : Fin n => {a})
+            (fun a => obsComposition w (fun l => if l = a then (1 + γ)⁻¹ else 0)))
+            (fun a => wsp / obsBiomass w (fun l => if l = a then (1 + γ)⁻¹ else 0))
+            (designQ Δ T (fun b => obsComposition w (((1 + γ * (T b).card)⁻¹ : ℝ) • ind (T b)))),
+          ∃ θ₂ ∈ calibFiber (designQ Δ (fun a : Fin n => {a})
+            (fun a => obsComposition w (fun l => if l = a then (1 + γ)⁻¹ else 0)))
+            (fun a => wsp / obsBiomass w (fun l => if l = a then (1 + γ)⁻¹ else 0))
+            (designQ Δ T (fun b => obsComposition w (((1 + γ * (T b).card)⁻¹ : ℝ) • ind (T b)))),
+          fiberEntry Δ i j θ₁ < 0 ∧ 0 < fiberEntry Δ i j θ₂ :=
+  thm_3_2_2_comp_example_proof hn γ hγ w hw wsp κ hwsp hκ Δ hΔ T hT
+
+/-- Theorem 3.2(3), deterministic bound (3.3): for a full-column-rank design
+`Q`, `θ̂_OLS - θ = Q⁺ η` for data `Q θ + η`, and the worst case of `‖Q⁺ η‖₂` over `‖η‖₂ ≤ σ` is
+attained and equals `σ / σ_min(Q)`. -/
+theorem thm_3_2_3_worst_case {m : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ] [Nonempty κ]
+    (Q : Matrix (Fin m) κ ℝ) (hQ : Q.rank = Fintype.card κ) (σ : ℝ) (hσ : 0 ≤ σ) :
+    (∀ θ η, pinv Q *ᵥ (Q *ᵥ θ + η) - θ = pinv Q *ᵥ η) ∧
+      IsGreatest {t | ∃ η : Fin m → ℝ, l2norm η ≤ σ ∧ t = l2norm (pinv Q *ᵥ η)} (σ / smin Q) :=
+  thm_3_2_3_worst_case_proof Q hQ σ hσ
+
+/-- Theorem 3.2(3), Gauss–Markov formula (3.4): for noise with
+`𝔼[η] = 0` and `Cov(η) = σ² I`, `𝔼‖Q⁺ η‖₂² = σ² tr((QᵀQ)⁻¹) ≥ σ² / σ_min(Q)²`. -/
+theorem thm_3_2_3_gauss_markov {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {m : ℕ} {κ : Type*} [Fintype κ] [DecidableEq κ] [Nonempty κ]
+    (Q : Matrix (Fin m) κ ℝ) (hQ : Q.rank = Fintype.card κ) (η : Ω → Fin m → ℝ) (σ : ℝ)
+    (hint : ∀ i j, Integrable (fun ω => η ω i * η ω j) μ)
+    (hint1 : ∀ i, Integrable (fun ω => η ω i) μ)
+    (hmean : ∀ i, ∫ ω, η ω i ∂μ = 0)
+    (hcov : ∀ i j, ∫ ω, η ω i * η ω j ∂μ = if i = j then σ ^ 2 else 0) :
+    ∫ ω, l2norm (pinv Q *ᵥ η ω) ^ 2 ∂μ = σ ^ 2 * ((Qᵀ * Q)⁻¹).trace ∧
+      σ ^ 2 / smin Q ^ 2 ≤ σ ^ 2 * ((Qᵀ * Q)⁻¹).trace :=
+  thm_3_2_3_gauss_markov_proof μ Q hQ η σ hint hint1 hmean hcov
+
+/-- Theorem 3.2(3), entrywise errors: for `B̃ = α̃ Δ + 𝟏 c̃ᵀ` and an estimate `θ̂`,
+`|B̂_ij - B̃_ij| ≤ √(1 + Δ_ij²) ‖θ̂ - θ‖₂`, and the sign of `B̃_ij` is recovered whenever
+`‖θ̂ - θ‖₂ < |B̃_ij| / √(1 + Δ_ij²)`. -/
+theorem thm_3_2_3_entrywise (Δ : Matrix (Fin n) (Fin n) ℝ) (c c' : Fin n → ℝ) (α α' : ℝ)
+    (i j : Fin n) :
+    |gaugeB α' Δ c' i j - gaugeB α Δ c i j| ≤
+        Real.sqrt (1 + Δ i j ^ 2) * l2norm (theta c' α' - theta c α) ∧
+      (l2norm (theta c' α' - theta c α) < |gaugeB α Δ c i j| / Real.sqrt (1 + Δ i j ^ 2) →
+        SignType.sign (gaugeB α' Δ c' i j) = SignType.sign (gaugeB α Δ c i j)) :=
+  thm_3_2_3_entrywise_proof Δ c c' α α' i j
+
+/-- Remark 3.3: with obligate cross-feeders (`r_i ≠ 0` of either sign),
+`sgn(A_ij) = -sgn(r_i) sgn(B̃^{(w)}_ij)` for `B̃^{(w)} = w_sp B W⁻¹`, `B_ij = -A_ij / r_i`. (That
+`B_SS x_S(S) = 𝟏_S` is unchanged is `setup_normalized`.) -/
+theorem rem_3_3_obligate_sign (r : Fin n → ℝ) (hr : ∀ i, r i ≠ 0) (A : Matrix (Fin n) (Fin n) ℝ)
+    (w : Fin n → ℝ) (hw : ∀ j, 0 < w j) (wsp : ℝ) (hwsp : 0 < wsp) (i j : Fin n) :
+    SignType.sign (A i j) =
+      -SignType.sign (r i) * SignType.sign ((wsp • biasMatrix (normalized r A) w) i j) :=
+  rem_3_3_obligate_sign_proof r hr A w hw wsp hwsp i j
+
+/-- Corollary 3.4 (3.5): let `Q_ℱ` (`N` rows, `d` columns) have full column rank with
+`σ_min(Q_ℱ)/√N ≥ c₀ > 0`. Any `d`-row subset `ℳ*` maximizing `|det(Q_ℳ)|` satisfies
+`σ_min(Q_ℳ*) ≥ σ_min(Q_ℱ) / √(N d) ≥ c₀ / √d`. -/
+theorem cor_3_4_maxvol {N d : ℕ} (Q : Matrix (Fin N) (Fin d) ℝ) (hQ : Q.rank = d) (c0 : ℝ)
+    (hc0 : 0 < c0) (hsmin : c0 ≤ smin Q / Real.sqrt N) (e : Fin d ↪ Fin N)
+    (hmax : ∀ e' : Fin d ↪ Fin N, |(Q.submatrix e' id).det| ≤ |(Q.submatrix e id).det|) :
+    smin Q / Real.sqrt (N * d) ≤ smin (Q.submatrix e id) ∧
+      c0 / Real.sqrt d ≤ smin Q / Real.sqrt (N * d) :=
+  cor_3_4_maxvol_proof Q hQ c0 hc0 hsmin e hmax
+
+/-- After Corollary 3.4, the absolute ceiling: on simplex rows,
+`σ_min([P^obs_ℱ, δ̄_ℱ]) ≤ σ_min(P^obs_ℱ) ≤ ‖P^obs_ℱ‖_F / √n ≤ √(|ℱ| / n)`, which forces `c₀ ≤ 1/√n`. -/
+theorem cor_3_4_ceiling {N : ℕ} (hn : 0 < n) (Δ : Matrix (Fin n) (Fin n) ℝ)
+    (S : Fin N → Finset (Fin n)) (P : Fin N → Fin n → ℝ)
+    (hP : ∀ a, (∀ j, 0 ≤ P a j) ∧ ∑ j, P a j = 1) :
+    smin (designQ Δ S P) ≤ smin (designP P) ∧
+      smin (designP P) ≤ Real.sqrt (∑ a, ∑ j, P a j ^ 2) / Real.sqrt n ∧
+      Real.sqrt (∑ a, ∑ j, P a j ^ 2) / Real.sqrt n ≤ Real.sqrt (N / n) :=
+  cor_3_4_ceiling_proof hn Δ S P hP
+
+/-- After Corollary 3.4: `c₀` cannot be bounded below independently of the bias ratio. For `n = 3`,
+`B = I₃` (equilibria `x(S) = 𝟏_S`) and `W = diag(L, L, 1)`, on any library of nonempty subsets (in
+particular the complete 7-subset library) the design `[P^obs_ℱ, δ̄_ℱ]` built from
+`Δ^{(w)} = Π_{𝒢^⊥}(B W⁻¹)` has `σ_min(Q_ℱ) → 0` as `L → ∞`. -/
+theorem cor_3_4_bias_collapse {m : ℕ} (S : Fin m → Finset (Fin 3)) (hS : ∀ b, (S b).Nonempty) :
+    Filter.Tendsto
+      (fun L : ℝ => smin (designQ (projPerp (biasMatrix 1 ![L, L, 1])) S
+        (fun b => obsComposition ![L, L, 1] (ind (S b)))))
+      Filter.atTop (nhds 0) :=
+  cor_3_4_bias_collapse_proof S hS
+
+/-! ## §4 Measurement-bias invariance and pairwise-incompatibility certificates -/
+
+/-- Theorem 4.1, the residual at `B_*`: for `z > 0`, `u, v ≥ 0`, `u + v > 0`, the
+row-1 residual on `{1,2,3}` equals
+`-(uv(u+v) + 6uvz + 2(u+v)z²) / (z(2z+u)(2z+v)(3z+u+v)) < 0`. -/
+theorem thm_4_1_residual (z u v : ℝ) (hz : 0 < z) (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : 0 < u + v) :
+    (2 / (2 * z + u) + 2 / (2 * z + v) - 1 / z) - 3 / (3 * z + u + v) =
+        -(u * v * (u + v) + 6 * u * v * z + 2 * (u + v) * z ^ 2) /
+          (z * (2 * z + u) * (2 * z + v) * (3 * z + u + v)) ∧
+      (2 / (2 * z + u) + 2 / (2 * z + v) - 1 / z) - 3 / (3 * z + u + v) < 0 :=
+  thm_4_1_residual_proof z u v hz hu hv huv
+
+/-- Theorem 4.1 at the diagonal matrix `B_* = diag(w₁, w₂, w₃)`, on the triple: the
+equilibrium on `S` is `x_k(S) = 1/w_k` (`k ∈ S`); when `ρ_k = β_k / w_k` is not constant, no
+pairwise matrix `B̂` satisfies `B̂_SS x̂^naive_S(S) = 𝟏_S` on all seven nonempty subsets. -/
+theorem thm_4_1_diagonal (w β : Fin 3 → ℝ) (hw : ∀ k, 0 < w k) (hβ : ∀ k, 0 < β k)
+    (hρ : ∃ k l, β k / w k ≠ β l / w l) :
+    (∀ S : Finset (Fin 3),
+      IsBEquilibrium (diagonal w) (fun k => if k ∈ S then (w k)⁻¹ else 0)) ∧
+      ¬ ∃ Bh : Matrix (Fin 3) (Fin 3) ℝ, ∀ S : Finset (Fin 3), S.Nonempty → ∀ i ∈ S,
+        (Bh *ᵥ naiveAbundance w β (fun k => if k ∈ S then (w k)⁻¹ else 0)) i = 1 :=
+  thm_4_1_diagonal_proof w β hw hβ hρ
+
+/-- Theorem 4.1, genericity: on the triple, with fixed `w, β > 0` and `ρ` not
+constant, there is a nonzero polynomial `P` in the entries of `B` that vanishes at every matrix `B`
+whose seven principal blocks are nonsingular with positive solutions (the open feasible set) and
+whose naive data allow a pairwise fit; so the naive data are inconsistent with every pairwise `B̂`
+off the proper algebraic hypersurface `P = 0`. -/
+theorem thm_4_1_generic (w β : Fin 3 → ℝ) (hw : ∀ k, 0 < w k) (hβ : ∀ k, 0 < β k)
+    (hρ : ∃ k l, β k / w k ≠ β l / w l) :
+    ∃ P : MvPolynomial (Fin 3 × Fin 3) ℝ, P ≠ 0 ∧
+      ∀ B : Matrix (Fin 3) (Fin 3) ℝ,
+        (∀ S : Finset (Fin 3), S.Nonempty →
+          IsUnit (block B S).det ∧ ∀ i, 0 < ((block B S)⁻¹ *ᵥ fun _ => (1 : ℝ)) i) →
+        (∃ Bh : Matrix (Fin 3) (Fin 3) ℝ, ∀ S : Finset (Fin 3), S.Nonempty → ∀ i ∈ S,
+          (Bh *ᵥ naiveAbundance w β (blockSolution B S)) i = 1) →
+        MvPolynomial.eval (fun ij => B ij.1 ij.2) P = 0 :=
+  thm_4_1_generic_proof w β hw hβ hρ
+
+/-- Theorem 4.2(1): for every `B`, efficiencies `w > 0` and equilibrium `x(S) ≠ 0`
+of `B`, `∑_j B^{(w)}_ij p^obs_j(S) = 1 / N_obs(S)` on `S`; `Δ^{(w)} = Π_{𝒢^⊥}(B^{(w)})` has vanishing
+observed contrast `ℒ_ℱ^obs(Δ^{(w)}) = 0`, i.e. `d_ikᵀ p^obs(S) = 0` for co-occurring `i, k`; and the
+pair contrasts obey the cocycle `d_ij + d_jk + d_ki = 0`. -/
+theorem thm_4_2_1_invariance (B : Matrix (Fin n) (Fin n) ℝ) (w : Fin n → ℝ) (hw : ∀ j, 0 < w j) :
+    (∀ x, IsBEquilibrium B x → x ≠ 0 → ∀ i, x i ≠ 0 →
+      (biasMatrix B w *ᵥ obsComposition w x) i = (obsBiomass w x)⁻¹) ∧
+      (∀ (F : Finset (Finset (Fin n))) (xs : Finset (Fin n) → Fin n → ℝ),
+        (∀ S ∈ F, IsBEquilibrium B (xs S) ∧ ∀ i, xs S i ≠ 0 ↔ i ∈ S) →
+        ContrastVanishes F (fun S => obsComposition w (xs S)) (projPerp (biasMatrix B w))) ∧
+      (∀ x, IsBEquilibrium B x → ∀ i k, x i ≠ 0 → x k ≠ 0 →
+        (fun j => projPerp (biasMatrix B w) i j - projPerp (biasMatrix B w) k j) ⬝ᵥ
+          obsComposition w x = 0) ∧
+      ∀ i j k : Fin n,
+        ((fun l => projPerp (biasMatrix B w) i l - projPerp (biasMatrix B w) j l) +
+          (fun l => projPerp (biasMatrix B w) j l - projPerp (biasMatrix B w) k l) +
+          (fun l => projPerp (biasMatrix B w) k l - projPerp (biasMatrix B w) i l)) = 0 :=
+  thm_4_2_1_invariance_proof B w hw
+
+/-- Theorem 4.2(2): for a held-out feasible subset `S` (equilibrium `x` of `B` with
+support `S`) with `B_SS` nonsingular and `𝟏ᵀ(B^{(w)}_SS)⁻¹ 𝟏 ≠ 0`, the system
+`(Δ_{i,S} - Δ_{i₀,S}) p̂_S = 0` (`i ∈ S \ {i₀}`), `𝟏ᵀ p̂_S = 1` has the unique solution
+`p̂_S = p^obs_S(S)`, for any representative `Δ = α Δ^{(w)} + 𝟏 cᵀ` (`α ≠ 0`) of the contrast ray. -/
+theorem thm_4_2_2_prediction (B : Matrix (Fin n) (Fin n) ℝ) (w : Fin n → ℝ) (hw : ∀ j, 0 < w j)
+    (x : Fin n → ℝ) (hx : IsBEquilibrium B x) (S : Finset (Fin n)) (hS : ∀ i, 0 < x i ↔ i ∈ S)
+    (i₀ : Fin n) (hi₀ : i₀ ∈ S) (hdet : IsUnit (block B S).det)
+    (hone : ∑ i, ∑ j, (block (biasMatrix B w) S)⁻¹ i j ≠ 0) (α : ℝ) (hα : α ≠ 0)
+    (c : Fin n → ℝ) (q : Fin n → ℝ) :
+    ((∀ i ∈ S, i ≠ i₀ → ∑ j ∈ S, (gaugeB α (projPerp (biasMatrix B w)) c i j -
+          gaugeB α (projPerp (biasMatrix B w)) c i₀ j) * q j = 0) ∧ ∑ j ∈ S, q j = 1) ↔
+      ∀ j ∈ S, q j = obsComposition w x j :=
+  thm_4_2_2_prediction_proof B w hw x hx S hS i₀ hi₀ hdet hone α hα c q
+
+/-- Theorem 4.2(3): every interaction sign is preserved,
+`sgn(B^{(w)}_ij) = sgn(B_ij) = -sgn(A_ij)` for `B = -A_ij/r_i`, `r > 0`, `w > 0`. -/
+theorem thm_4_2_3_signs (r : Fin n → ℝ) (hr : ∀ i, 0 < r i) (A : Matrix (Fin n) (Fin n) ℝ)
+    (w : Fin n → ℝ) (hw : ∀ j, 0 < w j) (i j : Fin n) :
+    SignType.sign (biasMatrix (normalized r A) w i j) = SignType.sign (normalized r A i j) ∧
+      SignType.sign (normalized r A i j) = -SignType.sign (A i j) :=
+  thm_4_2_3_signs_proof r hr A w hw i j
+
+/-- Lean-only check of the definition `contrastAdjoint`: `⟨(ℒ_ℱ)ᵀ λ, Δ⟩_F = ∑ λ_{S,i} (ℒ_ℱ Δ)_{S,i}`. -/
+theorem contrastAdjoint_spec (F : Finset (Finset (Fin n))) (p : Finset (Fin n) → Fin n → ℝ)
+    (lam : Finset (Fin n) → Fin n → ℝ) (Δ : Matrix (Fin n) (Fin n) ℝ) :
+    ∑ a, ∑ b, contrastAdjoint F p lam a b * Δ a b =
+      ∑ S ∈ F.filter (fun S => 2 ≤ S.card), ∑ i ∈ S, lam S i * contrastEntry S (p S) Δ i :=
+  contrastAdjoint_spec_proof F p lam Δ
+
+/-- Theorem 4.3, the exact dual certificate (weak duality): if `(λ*, ν*)` is dual
+feasible (`ν* ≥ 0`, `(ℒ)ᵀ λ* - diag(ν*) ∈ 𝒢`, `∑ σ |λ*| ≤ 1`), then no `Δ ∈ 𝒞_cmd` meets the
+constraints at any level `t < 𝟏ᵀ ν*`. (Rational data are a special case.) -/
+theorem thm_4_3_certificate (F : Finset (Finset (Fin n))) (p σ : Finset (Fin n) → Fin n → ℝ)
+    (lam : Finset (Fin n) → Fin n → ℝ) (ν : Fin n → ℝ) (hdual : DualFeasible F p σ lam ν)
+    (Δ : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (hprimal : PrimalFeasible F p σ Δ t) :
+    ∑ i, ν i ≤ t :=
+  thm_4_3_certificate_proof F p σ lam ν hdual Δ t hprimal
+
+/-- Theorem 4.3, feasibility: for `n ≥ 2`, `Δ = n/(n-1) (I - 𝟏𝟏ᵀ/n)` lies in `𝒞_cmd`
+(with `Δ_ii = 1`). -/
+theorem thm_4_3_feasible (hn : 2 ≤ n) :
+    InGaugePerp (((n : ℝ) / (n - 1)) • (1 - (n : ℝ)⁻¹ • allOnes n)) ∧
+      ∀ i, (((n : ℝ) / (n - 1)) • (1 - (n : ℝ)⁻¹ • allOnes n)) i i = 1 :=
+  thm_4_3_feasible_proof hn
+
+/-- Theorem 4.3, strong duality (4.1)–(4.2): for `n ≥ 2` and tolerances
+`σ > 0`, the primal minimum `t*_cmd` and the dual maximum are both attained and equal. -/
+theorem thm_4_3_strong_duality (hn : 2 ≤ n) (F : Finset (Finset (Fin n)))
+    (p σ : Finset (Fin n) → Fin n → ℝ) (hσ : ∀ S i, 0 < σ S i) :
+    ∃ (Δ : Matrix (Fin n) (Fin n) ℝ) (t : ℝ) (lam : Finset (Fin n) → Fin n → ℝ) (ν : Fin n → ℝ),
+      PrimalFeasible F p σ Δ t ∧ DualFeasible F p σ lam ν ∧ t = ∑ i, ν i ∧
+        (∀ Δ' t', PrimalFeasible F p σ Δ' t' → t ≤ t') ∧
+        ∀ lam' ν', DualFeasible F p σ lam' ν' → ∑ i, ν' i ≤ ∑ i, ν i :=
+  thm_4_3_strong_duality_proof hn F p σ hσ
+
+/-- Theorem 4.3, the Hölder margin: if `(λ*, ν*)` is a dual certificate for a rounded
+design `p̃` with tolerances `σ_ℚ ≥ σ`, and `|(ℒ Δ - ℒ̃ Δ)_{S,i}| ≤ M_box L` whenever
+`‖Δ‖_∞ ≤ M_box` (`L` bounds `‖ℒ - ℒ̃‖_{∞→∞}`), then every `Δ ∈ 𝒞_cmd` with `‖Δ‖_∞ ≤ M_box` feasible
+for the unrounded design at level `t` has `t ≥ 𝟏ᵀ ν* - M_box L ‖λ*‖₁`. -/
+theorem thm_4_3_holder_margin (F : Finset (Finset (Fin n))) (p pt σ σQ : Finset (Fin n) → Fin n → ℝ)
+    (hσQ : ∀ S i, σ S i ≤ σQ S i) (lam : Finset (Fin n) → Fin n → ℝ) (ν : Fin n → ℝ)
+    (hdual : DualFeasible F pt σQ lam ν) (Mbox L : ℝ)
+    (hL : ∀ Δ : Matrix (Fin n) (Fin n) ℝ, (∀ a b, |Δ a b| ≤ Mbox) →
+      ∀ S ∈ F, 2 ≤ S.card → ∀ i ∈ S,
+        |contrastEntry S (p S) Δ i - contrastEntry S (pt S) Δ i| ≤ Mbox * L)
+    (Δ : Matrix (Fin n) (Fin n) ℝ) (hbox : ∀ a b, |Δ a b| ≤ Mbox) (t : ℝ)
+    (hprimal : PrimalFeasible F p σ Δ t) :
+    ∑ i, ν i - Mbox * L * ∑ S ∈ F.filter (fun S => 2 ≤ S.card), ∑ i ∈ S, |lam S i| ≤ t :=
+  thm_4_3_holder_margin_proof F p pt σ σQ hσQ lam ν hdual Mbox L hL Δ hbox t hprimal
+
+/-- Theorem 4.3: up to positive scaling, `Δ = Π_{𝒢^⊥}(B) ∈ 𝒞_cmd` exactly when
+`B_ii > n⁻¹ ∑_k B_ki` for all `i`; this is independent of bare self-regulation `B_ii > 0`:
+`[[1,0],[5,1]]` has `B_ii > 0` and `Π(B)_11 = -2`, `[[-1,0],[-3,1]]` has `Π(B)_11 = 1` and `B_11 = -1`. -/
+theorem thm_4_3_cmd_independence (B : Matrix (Fin n) (Fin n) ℝ) :
+    ((∃ t : ℝ, 0 < t ∧ ∀ i, 1 ≤ (t • projPerp B) i i) ↔
+        ∀ i, (n : ℝ)⁻¹ * ∑ k, B k i < B i i) ∧
+      (∀ i, 0 < !![(1 : ℝ), 0; 5, 1] i i) ∧ projPerp !![(1 : ℝ), 0; 5, 1] 0 0 = -2 ∧
+      projPerp !![(-1 : ℝ), 0; -3, 1] 0 0 = 1 ∧ !![(-1 : ℝ), 0; -3, 1] 0 0 = -1 :=
+  thm_4_3_cmd_independence_proof B
+
+/-- Theorem 4.4(1) (4.5): for a pair contrast `d_ik ∉ span{𝟏}` with
+`d_ikᵀ u*_a = 0` (pairwise gLV, Theorem 4.2(1)), replicate halves `u_a⁽ʰ⁾ = u*_a + η_a⁽ʰ⁾` with
+coordinates summing to 1, `D_⊥ = Q_⊥ᵀ D_rep Q_⊥ ≻ 0`, and any whitening `W` with
+`Wᵀ D_⊥ W = I` (e.g. `W = D_⊥^{-1/2}`): `Λ_cross = λ_min(Wᵀ Q_⊥ᵀ G̃_cross Q_⊥ W)` obeys
+`Λ_cross ≤ dᵀ G_cross d / dᵀ D_rep d = ∑ e⁽¹⁾e⁽²⁾ / (½ ∑ (e⁽¹⁾ - e⁽²⁾)²) = ½(∑ u_a² / ∑ v_a² - 1)`,
+with `e⁽ʰ⁾_a = dᵀ η_a⁽ʰ⁾`, `u_a = (e⁽¹⁾_a + e⁽²⁾_a)/√2`, `v_a = (e⁽¹⁾_a - e⁽²⁾_a)/√2`. -/
+theorem thm_4_4_1_rayleigh {m q : ℕ} (hq : 2 ≤ q) (hm : 0 < m)
+    (Qp : Matrix (Fin q) (Fin (q - 1)) ℝ) (hQo : Qpᵀ * Qp = 1) (hQ1 : Qpᵀ *ᵥ ones q = 0)
+    (ustar η₁ η₂ : Fin m → Fin q → ℝ)
+    (hsum1 : ∀ a, ∑ j, (ustar a + η₁ a) j = 1) (hsum2 : ∀ a, ∑ j, (ustar a + η₂ a) j = 1)
+    (d : Fin q → ℝ) (hd : ∀ a, d ⬝ᵥ ustar a = 0) (hd1 : ∀ t : ℝ, d ≠ t • ones q)
+    (hD : (Qpᵀ * gramRep (ustar + η₁) (ustar + η₂) * Qp).PosDef)
+    (W : Matrix (Fin (q - 1)) (Fin (q - 1)) ℝ)
+    (hW : Wᵀ * (Qpᵀ * gramRep (ustar + η₁) (ustar + η₂) * Qp) * W = 1) :
+    lamMin (Wᵀ * (Qpᵀ * schurCross (ustar + η₁) (ustar + η₂) * Qp) * W) ≤
+        (d ⬝ᵥ (gramCross (ustar + η₁) (ustar + η₂) *ᵥ d)) /
+          (d ⬝ᵥ (gramRep (ustar + η₁) (ustar + η₂) *ᵥ d)) ∧
+      (d ⬝ᵥ (gramCross (ustar + η₁) (ustar + η₂) *ᵥ d)) /
+          (d ⬝ᵥ (gramRep (ustar + η₁) (ustar + η₂) *ᵥ d)) =
+        (∑ a, (d ⬝ᵥ η₁ a) * (d ⬝ᵥ η₂ a)) / ((1 / 2) * ∑ a, (d ⬝ᵥ η₁ a - d ⬝ᵥ η₂ a) ^ 2) ∧
+      (∑ a, (d ⬝ᵥ η₁ a) * (d ⬝ᵥ η₂ a)) / ((1 / 2) * ∑ a, (d ⬝ᵥ η₁ a - d ⬝ᵥ η₂ a) ^ 2) =
+        (1 / 2) * ((∑ a, ((d ⬝ᵥ η₁ a + d ⬝ᵥ η₂ a) / Real.sqrt 2) ^ 2) /
+          (∑ a, ((d ⬝ᵥ η₁ a - d ⬝ᵥ η₂ a) / Real.sqrt 2) ^ 2) - 1) :=
+  thm_4_4_1_rayleigh_proof hq hm Qp hQo hQ1 ustar η₁ η₂ hsum1 hsum2 d hd hd1 hD W hW
+
+end SimplexGauge
