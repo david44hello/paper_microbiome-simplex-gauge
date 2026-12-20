@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-20 15:03:19 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `b5d7ac59dcf56b177a9d0f6844fd5c9cba6def5c4a4e27a347b80f1a53dbf487`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-20 15:03:13 UTC** (signed by DigiCert, serial `0xF5EBF7DA45570AAF380D982052EB7C31`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-20 15:03 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #980943 at 2026-12-20 15:16:41 UTC** (block hash `0000000000000000000041798e1280edbe08de1b515a7090b14cd785b4aae2a0`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -58,8 +58,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `b5d7ac59dcf56b177a9d0f6844fd5c9cba6def5c4a4e27a347b80f1a53dbf487`) at **`2026-12-20 15:03:13 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `microbiome_simplex_gauge_v2.pdf.tsr` certifies `microbiome_simplex_gauge_v2.pdf` (SHA-256 `a79643e2669981abd05319e94c81382825793c127823c1f4d074cd7b5920ac01`) at **`2026-12-20 15:03:13 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `b5d7ac59dcf56b177a9d0f6844fd5c9cba6def5c4a4e27a347b80f1a53dbf487`) — **Pending Bitcoin confirmation — submitted 2026-12-20 15:03 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `microbiome_simplex_gauge_v2.pdf.ots` certifies `microbiome_simplex_gauge_v2.pdf` (SHA-256 `a79643e2669981abd05319e94c81382825793c127823c1f4d074cd7b5920ac01`) — **Pending Bitcoin confirmation — submitted 2026-12-20 15:03 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `b5d7ac59dcf56b177a9d0f6844fd5c9cba6def5c4a4e27a347b80f1a53dbf487`) — **Confirmed in Bitcoin block #980943 at `2026-12-20 15:16:41 UTC`** (block `0000000000000000000041798e1280edbe08de1b515a7090b14cd785b4aae2a0`).
+- **OpenTimestamps (`.ots`):** `microbiome_simplex_gauge_v2.pdf.ots` certifies `microbiome_simplex_gauge_v2.pdf` (SHA-256 `a79643e2669981abd05319e94c81382825793c127823c1f4d074cd7b5920ac01`) — **Confirmed in Bitcoin block #980943 at `2026-12-20 15:16:41 UTC`** (block `0000000000000000000041798e1280edbe08de1b515a7090b14cd785b4aae2a0`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25454526
