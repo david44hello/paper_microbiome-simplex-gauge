@@ -1,9 +1,10 @@
 # Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026)
+**Release:** `v2` (December 20, 2026; wording update, mathematics and Lean source unchanged from `v1`)  
+**Zenodo DOI:** [`v2`: 10.5281/zenodo.25454526](https://doi.org/10.5281/zenodo.25454526) · [`v1`: 10.5281/zenodo.25325409](https://doi.org/10.5281/zenodo.25325409) · [Latest version: 10.5281/zenodo.25325408](https://doi.org/10.5281/zenodo.25325408)
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source with figures, and Lean 4 formalization companion (`lean/` and `comparator/`) for *Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source with figures, and Lean 4 formalization companion (`lean/` and `comparator/`, unchanged from `v1`) for *Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism*.
 
 ## Summary
 
@@ -13,16 +14,16 @@ In any `n`-species generalized Lotka–Volterra (gLV) system `ẋ_i = x_i(r_i + 
 
 | Path | Description |
 | --- | --- |
-| `paper/microbiome_simplex_gauge_v1.pdf` | Frozen `v1` manuscript PDF (21 pages) |
-| `paper/microbiome_simplex_gauge.tex` | Public LaTeX source for `v1` |
+| `paper/microbiome_simplex_gauge_v2.pdf` | Frozen `v2` manuscript PDF (21 pages; MD5 `d088436e6420740e9ee1f1b43b44f6eb`) |
+| `paper/microbiome_simplex_gauge_v2.tex` | Public LaTeX source for `v2` (MD5 `e157b029a04971c9d2a21f478a3687da`) |
 | `paper/figures/` | Four vector figure PDFs |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`51` mapped declarations across `23` `.lean` files, `0` custom axioms, net `0` unproved cited inputs) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
+| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`51` mapped declarations across `23` `.lean` files, `0` custom axioms, net `0` unproved cited inputs; byte-identical to `v1`) |
+| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`; byte-identical to `v1`) |
 | `SHA256SUMS` | SHA-256 checksums for the manuscript, source, figures, repository metadata, and frozen statement digest |
 
 ## Lean 4 Verification Scope
 
-- **Scope (`51` mapped declarations, `0` custom axioms, net `0` unproved cited inputs; Gaussian tail bound of Theorem 4.4(2), ODE solution existence, density/full-measure form of Theorem 4.1, and empirical data analyses remain in paper):** We verify in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), checked with `lake comparator` using `nanoda 0.4.32`, Theorems 2.1, 2.2, and 2.3, Theorem 3.1, Theorem 3.2, Corollary 3.4, Theorems 4.1, 4.2, and 4.3, and Theorem 4.4(1), together with the two matrix examples of Remark 2.4 and the six-species example of Section 2.1. Global asymptotic stability in Theorems 2.2(1) and 3.1(2) is proved via Goh's Lyapunov function for every solution that stays in the open face for all future time; Theorem 4.1 is proved at `B = diag(w)` and as a nonzero polynomial obstruction on a three-species block. The Gaussian tail bound of Theorem 4.4(2), the existence of ODE solutions, the density and full-measure form of Theorem 4.1, and the empirical data analyses remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+The main results are verified in Lean 4 using only Lean's three standard axioms, checked with `lake comparator` using `nanoda 0.4.32`. Specifically, Theorems 2.1, 2.2, and 2.3, Theorem 3.1, Theorem 3.2, Corollary 3.4, Theorems 4.1, 4.2, and 4.3, and Theorem 4.4(1), together with the two matrix examples of Remark 2.4 and the six-species example of Section 2.1, are proved in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`) from Lean's three standard axioms alone (`51` mapped declarations across `23` `.lean` files, `0` custom axioms). Global asymptotic stability in Theorems 2.2(1) and 3.1(2) is proved via Goh's Lyapunov function for every solution that stays in the open face for all future time; Theorem 4.1 is proved at `B = diag(w)` and as a nonzero polynomial obstruction on a three-species block. Not formalized: the Gaussian tail bound of Theorem 4.4(2), the existence of solutions of the differential equations, and the density and full-measure form of Theorem 4.1; the empirical results are data analyses. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
 
 ## How to Verify
 
