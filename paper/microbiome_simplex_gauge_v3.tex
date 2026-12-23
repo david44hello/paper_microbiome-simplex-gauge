@@ -74,26 +74,31 @@
 \subjclass[2020]{Primary 92D40; Secondary 34D23, 62K05, 90C05, 92D25}
 \keywords{generalized Lotka--Volterra, compositional microbiome data, projective gauge symmetry, Volterra--Goh stability, monoculture blindness, spike-in calibration, Farkas duality}
 
+\usepackage{xurl}
+\dimen\footins=9.2in
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25325409}{First version: December 17, 2026.}\footnotemark[1]\quad This version: December 20, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25325409}{December 17, 2026}\textsuperscript{\normalfont 1} \textperiodcentered{} \href{https://mathpreprints.org/UFXHE.VASTZ}{mathpreprints.org/UFXHE.VASTZ}
 \end{center}
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-In any $n$-species generalized Lotka--Volterra (gLV) system $\dot x_i = x_i(r_i + (Ax)_i)$ ($r \in \bR^n$), the $(n+1)$-parameter map $\tilde r = S_r r$, $\tilde A = S_r(\alpha A - r\bfc^\top)$ preserves all interior relative abundances and invasion signs of equilibria $x$ in the positive-denominator domain $\alpha + \bfc^\top x > 0$. When both normalized matrices $B$ and $\tilde B$ are Volterra--Goh diagonally stable, two-sided admissibility is automatic and gives a bijection of the $2^n$-state Linear Complementarity Problem (LCP) graph. For every $n \ge 2$, globally stable purely competitive and purely mutualistic systems share all $2^n - 1$ compositions, invasion signs, and monoculture carrying capacities $K_i$. Given the contrast ray, unique recovery of the scaled interaction matrix requires $m \ge n + 1$ full-rank spike-in communities (which suffices for all signs and is needed to guarantee sign recovery in the worst case), with $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$. Naive $\OD_{600}\times\text{16S}$ scaling fails pairwise gLV generically for $n \ge 3$, while projective fitting raises human-gut certified LCP $R^2$ by $+46.9$ to $+59.0\;\mathrm{pp}$ and rational Farkas duals certify incompatibility on protist and soil data. The main results are verified in Lean.\footnotemark[2]
+In any $n$-species generalized Lotka--Volterra (gLV) system $\dot x_i = x_i(r_i + (Ax)_i)$ ($r \in \bR^n$), the $(n+1)$-parameter map $\tilde r = S_r r$, $\tilde A = S_r(\alpha A - r\bfc^\top)$ preserves all interior relative abundances and invasion signs of equilibria $x$ in the positive-denominator domain $\alpha + \bfc^\top x > 0$. When both normalized matrices $B$ and $\tilde B$ are Volterra--Goh diagonally stable, two-sided admissibility is automatic and gives a bijection of the $2^n$-state Linear Complementarity Problem (LCP) graph. For every $n \ge 2$, globally stable purely competitive and purely mutualistic systems share all $2^n - 1$ compositions, invasion signs, and monoculture carrying capacities $K_i$. Given the contrast ray, unique recovery of the scaled interaction matrix requires $m \ge n + 1$ full-rank spike-in communities (which suffices for all signs and is needed to guarantee sign recovery in the worst case), with $\sigma_{\min}(Q_{\cM^*}) \ge c_0/\sqrt{n+1}$. Naive $\OD_{600}\times\text{16S}$ scaling fails pairwise gLV generically for $n \ge 3$, while projective fitting raises human-gut certified LCP $R^2$ by $+46.9$ to $+59.0\;\mathrm{pp}$ and rational Farkas duals certify incompatibility on protist and soil data.\footnotemark[2]
 \end{abstract}
-\footnotetext[1]{Public chronology (all times UTC; \href{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/main/timestamps}{timestamp proofs} on GitHub):
-\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
-\item \textbf{2026-12-17, 11:11 UTC} --- v1 (GitHub): Full PDF, \LaTeX{} source, and verified Lean~4 formalization posted publicly (\url{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1}).
-\item \textbf{2026-12-17, 22:01 UTC} --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25325409}{doi:10.5281/zenodo.25325409} (latest version at \href{https://doi.org/10.5281/zenodo.25325408}{doi:10.5281/zenodo.25325408}).
-\item \textbf{2026-12-20, 14:42 UTC} --- v2 (wording update; mathematics and Lean source unchanged): Zenodo \href{https://doi.org/10.5281/zenodo.25454526}{doi:10.5281/zenodo.25454526} and GitHub \url{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2}
+{\renewcommand{\footnotesize}{\fontsize{5.0}{5.5}\selectfont}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 22:01 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25325409}{doi:10.5281/zenodo.25325409} (latest \href{https://doi.org/10.5281/zenodo.25325408}{25325408}) $\cdot$ \href{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.05124}{Hexagon 2612.05124}
+\item \textbf{2026-12-20, 15:03 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25454526}{doi:10.5281/zenodo.25454526} $\cdot$ \href{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2}{GitHub v2}
+\item \textbf{2026-12-23, 15:02 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25569689}{doi:10.5281/zenodo.25569689} $\cdot$ \href{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v3}{GitHub v3}
 \end{itemize}}
-\footnotetext[2]{The main results are verified in Lean~4 using only Lean's three standard axioms, checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32. Lean source: \url{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1/lean} --- Details: Theorems 2.1, 2.2 and 2.3, Theorem 3.1, Theorem 3.2, Corollary 3.4, Theorems 4.1, 4.2 and 4.3 and Theorem 4.4(1), with the two matrix examples of Remark 2.4 and the six-species example of Section 2.1, are proved in Lean~4 from Lean's three standard axioms alone. The global asymptotic stability in Theorems 2.2(1) and 3.1(2) is proved for every solution that stays in the open face; Theorem 4.1 is proved at $B = \operatorname{diag}(w)$ and as a nonzero polynomial obstruction on a three-species block. Not formalized: the Gaussian tail bound of Theorem 4.4(2), the existence of solutions of the differential equations, and the density and full-measure form of Theorem 4.1; the empirical results are data analyses.}
+\footnotetext[2]{\raggedright Lean~4 source: \url{https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). All 51 checked statements (Section~1.3 normalization and projection, Theorems~2.1--2.3, Remark~2.4's two matrix examples, Section~2.1 six-species check, Theorem~3.1 except its singleton example, Theorem~3.2 with its n-monoculture sign example, the algebraic sign identity of~Remark~3.3, Corollary~3.4 under maximum-volume and conditioning hypotheses, Theorems~4.1--4.3 except fixed-box rescaling failure and with rounding taking an operator-error bound, and part~1 of~Theorem~4.4 taking contrast and whitening identities (contrast proved separately), where stability in~Theorem~2.2(1) and~Theorem~3.1(2) holds for open-face solutions and~Theorem~4.1 covers the diagonal case and a nonzero three-species polynomial obstruction under ratio and feasibility hypotheses) are proved unconditionally using only Lean's three standard axioms. Theorem~3.1's singleton example, identifying growth signs from monoculture survival or extinction in~Remark~3.3, fixed-box rescaling failure in~Theorem~4.3, Theorem~4.4(2)'s Gaussian tail bound, ODE solution existence, density and full-measure claims of~Theorem~4.1, Remark~2.4's non-even-subset remark, and empirical analyses are not formalized as stated.}
+}
+
 \setcounter{footnote}{2}
 
 \section{Introduction and Main Results}\label{sec:intro}
@@ -594,7 +599,7 @@ By Corollary~\ref{cor:maxvol}, an exact maximum-volume minimal schedule $\cM^*$ 
 All public datasets, derived pairwise 16S and RpoB identity matrices, and replay scripts reproducing every table, exact rational dual certificate, and figure are archived in a companion replay archive deposited with the Zenodo record of this preprint.
 
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
 \begin{thebibliography}{99}
 
