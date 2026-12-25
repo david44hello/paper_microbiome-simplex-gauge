@@ -1,10 +1,20 @@
-# Lean proofs: the projective gauge symmetry of steady-state Lotka–Volterra data
+# Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism
 
-The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_microbiome-simplex-gauge).
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_microbiome-simplex-gauge/
+<!-- LIVE-LINKS-START -->
+Preprint: https://doi.org/10.5281/zenodo.25569689 (all versions: https://doi.org/10.5281/zenodo.25325408)
+Permanent record: https://mathpreprints.org/UFXHE.VASTZ
+<!-- LIVE-LINKS-END -->
 
-This folder proves in Lean 4, with Lean's mathematical library, the paper's algebraic and linear-algebraic results: the projective rank-one gauge transformation and its exact bijection of equilibria and saturated equilibria (Theorem 2.1); automatic admissibility under Volterra–Goh diagonal stability, the competition–mutualism twins and the convex gauge cone (Theorem 2.2); the completeness converse and the sign locks (Theorem 2.3); monoculture blindness (Theorem 3.1); the spike-in calibration threshold, sign ambiguity and least-squares bounds (Theorem 3.2); the maximum-volume bound and its limits (Corollary 3.4); the incompatibility of naive `OD₆₀₀ × 16S` data with pairwise models, at a diagonal matrix and as a three-coordinate polynomial obstruction (Theorem 4.1); bias invariance of the contrast kernel (Theorem 4.2); the linear-programming certificates (Theorem 4.3); the finite-sample Rayleigh bound (Theorem 4.4(1)); and the global asymptotic stability of the equilibria of diagonally stable systems, with Goh's Lyapunov function, for every solution that stays in the open face for all future time (the existence of solutions is not stated). They are proved from Lean's three standard axioms, with no other axiom and no assumed result. The Gaussian tail bound of Theorem 4.4(2) is not formalized here.
+Theorem numbers as in version 3 of the paper.
 
-What is proved, and what is outside the formalization: [WHAT_TO_READ.md](WHAT_TO_READ.md).
+Version 3 of the paper describes the earlier 51-statement release; this package adds `thm_3_1_singleton_example` and `thm_4_3_box_not_invariant`, bringing the comparison to 53 statements.
+
+Lean 4 source: https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/main/lean (53 compared statements checked with `lake comparator` using `nanoda` 0.4.32).
+
+All 53 compared statements are proved unconditionally from Lean's three standard axioms, with no custom axioms, no outside results assumed, and no own steps assumed: Section 1.3 normalization and Frobenius-orthogonal projection (`setup_normalized`, `setup_projection`); Theorem 2.1 projective gauge bijection; Theorem 2.2 automatic admissibility under Volterra–Goh diagonal stability, global asymptotic stability for every solution staying in the open face, competition–mutualism twins, and convex LMI cone; Theorem 2.3 completeness converse and sign locks; Remark 2.4's two matrix examples and the Section 2.1 six-species rational check; Theorem 3.1 monoculture blindness, singular example, competitive sign-flip ray, non-flipping example, and the `I_adm(B) = {1}` singleton example (`thm_3_1_singleton_example`); Theorem 3.2 spike-in calibration rank/threshold criterion, sign ambiguity, and OLS bounds; Remark 3.3's algebraic sign identity; Corollary 3.4 maximum-volume bound, `c_0 ≤ 1/√n` ceiling, and bias-ratio collapse; Theorem 4.1 naive `OD₆₀₀ × 16S` inconsistency at a diagonal matrix and as a three-species polynomial obstruction; Theorem 4.2 bias invariance, held-out prediction, and sign preservation; Theorem 4.3 exact LP duality certificates (with the contrast-operator adjoint checked by `contrastAdjoint_spec`), Hölder rounding margin for rounded designs given a supplied operator-error bound on `𝒢^⊥`, cone characterization, and positive-scaling invariance of unboxed `𝒞_cmd` versus failure of any fixed box cap under bias rescaling (`thm_4_3_box_not_invariant`); and Theorem 4.4(1) exact finite-sample Rayleigh bound (`thm_4_4_1_rayleigh`, taking contrast orthogonality and whitening identities as inputs).
+
+Not formalized here: ODE solution existence, the Gaussian `F_{m,m}` tail bound of Theorem 4.4(2), density and full Lebesgue measure beyond the nonzero polynomial obstruction in Theorem 4.1, identifying growth signs from monoculture survival/extinction in Remark 3.3, Remark 2.4's explicit singleton-only kernel-dimension calculation, the nonuniform Figure 2(a) calculation, Remark 4.5's distributional and rank-deficiency/truncation remarks, and the empirical data analyses. See [WHAT_TO_READ.md](WHAT_TO_READ.md) and [CLAIM_MAP.tsv](CLAIM_MAP.tsv) for exact scopes.
 
 ## How to verify
 
@@ -15,8 +25,10 @@ What is proved, and what is outside the formalization: [WHAT_TO_READ.md](WHAT_TO
 
    It fetches the compiled Mathlib library, builds every proof, checks the hashes of the frozen statement files, and compares the axioms that Lean reports for each theorem with [AUDIT.md](AUDIT.md). It ends with these lines:
 
-       Audited 51 distinct declarations across 51 mapped rows (9 unmapped).
+       Audited 53 distinct declarations across 53 mapped rows (9 unmapped).
        PASS Published AUDIT.md matches the permitted axiom reports.
        PASS Build, source scan and mapped declaration audit.
 
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+3. To run the standalone statement-and-kernel comparison, run `lake comparator --config=comparator.json` (which compares all 53 statements in [RegistryChallenge.lean](RegistryChallenge.lean) against [RegistrySolution.lean](RegistrySolution.lean)).
+
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](LICENSE).

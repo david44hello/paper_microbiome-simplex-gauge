@@ -15,12 +15,18 @@ In any n-species generalized Lotka–Volterra (gLV) system ẋᵢ = xᵢ(rᵢ + 
 
 - `paper/microbiome_simplex_gauge_v3.pdf` — Frozen `v3` manuscript PDF (21 pages).
 - `paper/microbiome_simplex_gauge_v3.tex` — Public LaTeX source for `v3`.
-- `lean/`, `comparator/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (pinned at tag [`v2`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2/lean), Apache License 2.0).
-- Earlier releases: tags [`v1`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1), [`v2`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2).
+- `lean/` — Pure-Mathlib Lean 4 companion and `lake comparator` challenge harness (registered at tag [`v3.01`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v3.01/lean), Apache License 2.0).
+- Earlier releases: tags [`v1`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v1), [`v2`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2), [`v3`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v3), [`v3.01`](https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v3.01).
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/v2/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 51 checked statements (Section 1.3 normalization and projection, Theorems 2.1–2.3, Remark 2.4's two matrix examples, Section 2.1 six-species check, Theorem 3.1 except its singleton example, Theorem 3.2 with its n-monoculture sign example, the algebraic sign identity of Remark 3.3, Corollary 3.4 under maximum-volume and conditioning hypotheses, Theorems 4.1–4.3 except fixed-box rescaling failure and with rounding taking an operator-error bound, and part 1 of Theorem 4.4 taking contrast and whitening identities (contrast proved separately), where stability in Theorem 2.2(1) and Theorem 3.1(2) holds for open-face solutions and Theorem 4.1 covers the diagonal case and a nonzero three-species polynomial obstruction under ratio and feasibility hypotheses) are proved unconditionally using only Lean's three standard axioms. Theorem 3.1's singleton example, identifying growth signs from monoculture survival or extinction in Remark 3.3, fixed-box rescaling failure in Theorem 4.3, Theorem 4.4(2)'s Gaussian tail bound, ODE solution existence, density and full-measure claims of Theorem 4.1, Remark 2.4's non-even-subset remark, and empirical analyses are not formalized as stated.
+Lean 4 source: https://github.com/david44hello/paper_microbiome-simplex-gauge/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). All 53 checked statements (Section 1.3 normalization and projection, Theorems 2.1–2.3, Remark 2.4's two matrix examples, Section 2.1 six-species check, Theorem 3.1 including its singleton example, Theorem 3.2 with its n-monoculture sign example, the algebraic sign identity of Remark 3.3, Corollary 3.4 under maximum-volume and conditioning hypotheses, Theorems 4.1–4.3 including fixed-box rescaling failure and with rounding taking an operator-error bound, and part 1 of Theorem 4.4 taking contrast and whitening identities (contrast proved separately), where stability in Theorem 2.2(1) and Theorem 3.1(2) holds for open-face solutions and Theorem 4.1 covers the diagonal case and a nonzero three-species polynomial obstruction under ratio and feasibility hypotheses) are proved unconditionally using only Lean's three standard axioms. Version 3 of the paper describes the earlier 51-statement release; `lean/` here adds `thm_3_1_singleton_example` and `thm_4_3_box_not_invariant`. Identifying growth signs from monoculture survival or extinction in Remark 3.3, Theorem 4.4(2)'s Gaussian tail bound, ODE solution existence, density and full-measure claims of Theorem 4.1, Remark 2.4's explicit singleton-only kernel-dimension remark, the nonuniform Figure 2(a) calculation, Remark 4.5's distributional and rank-deficiency/truncation remarks, and empirical analyses are not formalized as stated.
+
+Theorem numbers as in version 3 of the paper.
+
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-25-000028&version=1
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_microbiome-simplex-gauge/
 
 ## How to Verify
 
@@ -31,12 +37,12 @@ sha256sum -c lean/FROZEN_STATEMENTS_SHA256SUMS
 (cd lean && bash scripts/check.sh)
 ```
 
-For the sandboxed comparator check, see [`comparator/README.md`](comparator/README.md).
+For the standalone comparator check, run `(cd lean && lake comparator --config=comparator.json)`.
 
 ## License
 
 - Manuscript and figures (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/`, `comparator/`, and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
+- Lean 4 formalization companion, comparator configuration, and repository documentation (`lean/` and root documentation): Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0; see [`LICENSE`](LICENSE) and [`LICENSE-APACHE`](LICENSE-APACHE).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

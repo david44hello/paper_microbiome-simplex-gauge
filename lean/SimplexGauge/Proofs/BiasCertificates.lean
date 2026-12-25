@@ -531,7 +531,7 @@ theorem thm_4_3_holder_margin_proof (F : Finset (Finset (Fin n)))
     (p pt σ σQ : Finset (Fin n) → Fin n → ℝ)
     (hσQ : ∀ S i, σ S i ≤ σQ S i) (lam : Finset (Fin n) → Fin n → ℝ) (ν : Fin n → ℝ)
     (hdual : DualFeasible F pt σQ lam ν) (Mbox L : ℝ)
-    (hL : ∀ Δ : Matrix (Fin n) (Fin n) ℝ, (∀ a b, |Δ a b| ≤ Mbox) →
+    (hL : ∀ Δ : Matrix (Fin n) (Fin n) ℝ, InGaugePerp Δ → (∀ a b, |Δ a b| ≤ Mbox) →
       ∀ S ∈ F, 2 ≤ S.card → ∀ i ∈ S,
         |contrastEntry S (p S) Δ i - contrastEntry S (pt S) Δ i| ≤ Mbox * L)
     (Δ : Matrix (Fin n) (Fin n) ℝ) (hbox : ∀ a b, |Δ a b| ≤ Mbox) (t : ℝ)
@@ -547,7 +547,7 @@ theorem thm_4_3_holder_margin_proof (F : Finset (Finset (Fin n)))
     refine Finset.sum_le_sum fun S hS => Finset.sum_le_sum fun i hi => ?_
     have hS' := Finset.mem_filter.1 hS
     have hb := abs_le.1 (hE S hS'.1 hS'.2 i hi)
-    have hd := abs_le.1 (hL Δ hbox S hS'.1 hS'.2 i hi)
+    have hd := abs_le.1 (hL Δ hΔ hbox S hS'.1 hS'.2 i hi)
     have hσt : t * σ S i ≤ t * σQ S i := mul_le_mul_of_nonneg_left (hσQ S i) ht
     have habs : |contrastEntry S (pt S) Δ i| ≤ t * σQ S i + Mbox * L :=
       abs_le.2 ⟨by linarith, by linarith⟩

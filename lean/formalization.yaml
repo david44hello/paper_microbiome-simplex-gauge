@@ -1,0 +1,374 @@
+version: v0.4
+project:
+  name: >-
+    Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from
+    Mutualism
+  description: >-
+    Fifty-three compared statements covering the algebraic, stability, identifiability, and duality
+    results of version 3 of the paper — Section 1.3 setup, Theorems 2.1, 2.2, and 2.3, Remark 2.4
+    matrix examples, Section 2.1 six-species rational check, Theorems 3.1 and 3.2 (including the
+    singleton admissible-set example), Remark 3.3 sign identity, Corollary 3.4, Theorems 4.1, 4.2,
+    and 4.3 (including non-invariance of fixed box caps under bias rescaling), and Theorem 4.4(1)
+    — all proved under their stated Lean hypotheses from Lean's three standard axioms
+    (propext, Classical.choice, Quot.sound) alone, with no custom axioms, no assumed intermediate
+    results, and no reliance on externally trusted
+    computation. (Section 1.3: SimplexGauge.setup_normalized, SimplexGauge.setup_projection)
+    Normalized B-matrix equilibria and Frobenius-orthogonal projection onto the zero-column-sum
+    complement G^perp. (Theorem 2.1: SimplexGauge.thm_2_1_phi_bijective, thm_2_1_identity,
+    thm_2_1_normalized, thm_2_1_equilibrium_map, thm_2_1_bijection_iff) Projective rank-one gauge
+    bijection of equilibria and saturated LCP states iff two-sided admissibility holds.
+    (Theorem 2.2: thm_2_2_1_positive, thm_2_2_1_admissible, thm_2_2_1_global_stability,
+    thm_2_2_2_twins, thm_2_2_3_lmi_cone) Volterra-Goh diagonal stability implies automatic
+    admissibility, Goh Lyapunov global asymptotic stability for open-face solutions, globally
+    stable purely competitive and purely mutualistic twin systems for all n >= 2, and convexity of
+    the diagonally stable gauge cone. (Theorem 2.3: thm_2_3_1_converse, thm_2_3_unique,
+    thm_2_3_2a_sign, thm_2_3_2b_even) Completeness converse and sign-locking criteria, with
+    Remark 2.4 matrix examples (rem_2_4_rank_one, rem_2_4_odd_example) and Section 2.1 six-species
+    rational check (sec2_rational_check_n6). (Theorem 3.1: thm_3_1_ray, thm_3_1_1_right,
+    thm_3_1_1_two_sided, thm_3_1_singular_example, thm_3_1_2_competitive, thm_3_1_noflip_example,
+    thm_3_1_singleton_example) Monoculture blindness ray, local admissibility intervals, singular
+    and non-flipping examples, sign-flipping competitive ray, and the 3x3 example with
+    I_adm(B) = {1}. (Theorem 3.2, Remark 3.3, Corollary 3.4: thm_3_2_spikein_measurement through
+    thm_3_2_3_entrywise, rem_3_3_obligate_sign, cor_3_4_maxvol, cor_3_4_ceiling,
+    cor_3_4_bias_collapse) Spike-in calibration uniqueness iff rank Q_M = n + 1 (requiring
+    m >= n + 1), sign ambiguity, OLS bounds, maximum-volume conditioning bound, c_0 <= 1/sqrt(n)
+    ceiling, and bias-ratio collapse.
+    (Theorems 4.1-4.3: thm_4_1_residual, thm_4_1_diagonal, thm_4_1_generic, thm_4_2_1_invariance,
+    thm_4_2_2_prediction, thm_4_2_3_signs, contrastAdjoint_spec, thm_4_3_certificate,
+    thm_4_3_feasible, thm_4_3_strong_duality, thm_4_3_holder_margin, thm_4_3_cmd_independence,
+    thm_4_3_box_not_invariant) Generic naive-scaling failure (diagonal and three-species polynomial
+    obstruction), bias invariance and held-out prediction, exact LP duality certificates (with
+    contrastAdjoint_spec checking the contrast adjoint), Holder rounding margin given a supplied
+    operator-error bound on G^perp for rounded designs, and positive-scaling invariance of unboxed
+    C_cmd versus failure of any fixed box cap M >= 1 under bias rescaling.
+    (Theorem 4.4(1): thm_4_4_1_rayleigh) Exact finite-sample Rayleigh quotient bound for any
+    whitening W with W^T D_perp W = I and supplied contrast orthogonality d^T u*_a = 0.
+    Version 3 of the paper describes the earlier 51-statement release; this package adds
+    thm_3_1_singleton_example and thm_4_3_box_not_invariant (53 statements total). Not formalized:
+    ODE solution existence, the Gaussian F_{m,m} tail bound of Theorem 4.4(2), density and full
+    Lebesgue measure beyond the polynomial obstruction in Theorem 4.1, monoculture growth-sign
+    identification in Remark 3.3, Remark 2.4's explicit singleton-only kernel-dimension
+    calculation, the nonuniform Figure 2(a) calculation, Remark 4.5's distributional and
+    rank-deficiency/truncation remarks, and empirical analyses.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [q-bio.PE, math.DS, math.OC]
+  msc2020: [92D40, 34D23, 62K05, 90C05, 92D25]
+sources:
+- title: "Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25569689
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25569689
+  relationship: formalizes
+  note: >-
+    Preprint, version 3 (concept DOI 10.5281/zenodo.25325408; permanent record
+    https://mathpreprints.org/UFXHE.VASTZ; Hexagon Math https://hexagonmath.org/2612.05124).
+    Theorem numbers as in version 3 (the v3 manuscript footnote reports the earlier 51-statement
+    release; this package adds thm_3_1_singleton_example and thm_4_3_box_not_invariant for 53
+    compared statements). ODE solution existence, Theorem 4.4(2)'s Gaussian F_{m,m} tail bound,
+    density/full-measure form of Theorem 4.1 beyond the nonzero polynomial obstruction, Remark
+    3.3's growth-sign identification from monoculture survival/extinction, Remark 2.4's explicit
+    singleton-only kernel-dimension calculation, the nonuniform Figure 2(a) calculation, Remark
+    4.5's distributional and rank-deficiency/truncation remarks, and Sections 5-6 empirical
+    analyses are not formalized in Lean.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Relative Abundances and Monocultures Cannot Distinguish Globally Stable Competition from
+    Mutualism
+  abstract: >-
+    We formalize unconditionally the main mathematical results of version 3 of "Relative Abundances
+    and Monocultures Cannot Distinguish Globally Stable Competition from Mutualism": the projective
+    rank-one gauge bijection of generalized Lotka-Volterra equilibria and saturated LCP states
+    (Theorem 2.1); automatic admissibility, Goh Lyapunov global asymptotic stability for open-face
+    solutions, globally stable competitive-mutualistic twin systems for all n >= 2, and LMI cone
+    convexity under Volterra-Goh diagonal stability (Theorem 2.2); the completeness converse and
+    sign-locking criteria (Theorem 2.3), with Remark 2.4 matrix examples and Section 2.1
+    six-species check; monoculture blindness, local admissibility intervals, competitive sign-flip
+    ray, singular and non-flipping examples, and the 3x3 example with singleton admissible set
+    I_adm(B) = {1} (Theorem 3.1); spike-in calibration rank criterion (rank Q_M = n + 1, requiring
+    m >= n + 1), sign ambiguity, and OLS error bounds (Theorem 3.2), Remark 3.3 sign identity, and
+    Corollary 3.4 conditioning bounds and bias-ratio collapse; generic naive OD_600 x 16S
+    inconsistency (Theorem 4.1); sequencing bias invariance, held-out composition prediction, and
+    sign preservation (Theorem 4.2); exact LP duality certificates, Holder rounding margin on
+    G^perp, C_cmd characterization, and positive-scaling invariance of unboxed C_cmd versus failure
+    of any fixed box cap M >= 1 (Theorem 4.3); and the exact finite-sample Rayleigh quotient bound
+    (Theorem 4.4(1)).
+status:
+  scope: >-
+    53 compared statements covering the principal algebraic, stability, identifiability,
+    conditioning, and duality results of version 3 — Section 1.3 setup,
+    Theorems 2.1-2.3, Remark 2.4 matrix examples, Section 2.1 six-species check, Theorems 3.1-3.2
+    (including thm_3_1_singleton_example), Remark 3.3 sign identity, Corollary 3.4, Theorems 4.1-4.3
+    (including thm_4_3_box_not_invariant and contrastAdjoint_spec), and Theorem 4.4(1). All 53
+    compared statements are proved under their stated Lean hypotheses in the solution library (zero
+    sorrys outside the 53 intentional challenge stubs in RegistryChallenge.lean) using only
+    [propext, Classical.choice, Quot.sound], with no custom axioms, no assumed intermediate
+    results, and no external computer checks. Not formalized: ODE solution existence, Theorem 4.4(2) Gaussian F_{m,m} tail
+    bound, density/full-measure form of Theorem 4.1 beyond the nonzero polynomial obstruction,
+    Remark 3.3 growth-sign identification from monoculture survival/extinction, Remark 2.4
+    explicit singleton-only kernel-dimension calculation, nonuniform Figure 2(a) calculation,
+    Remark 4.5 distributional and rank-deficiency/truncation remarks, and Sections 5-6 empirical
+    analyses. See AUDIT.md, CLAIM_MAP.tsv, and WHAT_TO_READ.md.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    ODE solution existence is not formalized: Theorem 2.2(1)'s global asymptotic stability
+    (thm_2_2_1_global_stability) is stated for every solution staying in the open face for t >= 0
+    (continuous at 0, differentiable for t > 0) using Goh's Lyapunov function. Theorem 4.1's generic
+    inconsistency (thm_4_1_generic) establishes a nonzero polynomial obstruction in the entries of
+    B on a three-species block without restating density or full Lebesgue measure of the complement
+    of its zero set. Theorem 4.4(1) proves the exact finite-sample Rayleigh quotient bound for any
+    whitening W with W^T D_perp W = I and supplied contrast orthogonality; Theorem 4.4(2)'s
+    Gaussian F_{m,m} tail bound, Remark 3.3's growth-sign identification from monoculture
+    survival/extinction, Remark 2.4's explicit singleton-only kernel-dimension calculation, the
+    nonuniform Figure 2(a) calculation, Remark 4.5's distributional and
+    rank-deficiency/truncation remarks, and empirical analyses are outside the formalization.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "The statements were compared with the paper, and the proofs were checked with Lean's kernel and lake comparator."
+alignment:
+  namespace: SimplexGauge
+  statements:
+  - source: "Section 1.3: equilibria of (r, A) are those of B = -A_ij/r_i and g_l/r_l = 1 - (B x)_l for nonzero r_i."
+    lean: SimplexGauge.setup_normalized
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 1.3: Pi_{G^perp}(B) = (I - 1 1^T / n) B is the Frobenius-orthogonal projection onto G^perp."
+    lean: SimplexGauge.setup_projection
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.1: Phi is a bijection D -> D_tilde with the printed inverse for alpha > 0."
+    lean: SimplexGauge.thm_2_1_phi_bijective
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.1(1): gauge identity r_tilde + A_tilde Phi(x) = alpha/(alpha + c^T x) S_r (r + Ax)."
+    lean: SimplexGauge.thm_2_1_identity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.1: B_tilde = alpha B + 1 c^T independently of S_r when r > 0."
+    lean: SimplexGauge.thm_2_1_normalized
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.1(2): equilibria in D map to equilibria in D_tilde with same support, composition, rescaled invasion rates, and saturation."
+    lean: SimplexGauge.thm_2_1_equilibrium_map
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.1(2): exact bijection of all equilibria and saturated LCP equilibria iff two-sided admissibility holds."
+    lean: SimplexGauge.thm_2_1_bijection_iff
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.2(1): diagonal stability of B_tilde implies alpha + c^T x(S) > 0 on every positive equilibrium."
+    lean: SimplexGauge.thm_2_2_1_positive
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.2(1): diagonal stability of both B and B_tilde with alpha > 0 gives two-sided admissibility and LCP bijection."
+    lean: SimplexGauge.thm_2_2_1_admissible
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.2(1): every positive equilibrium of a diagonally stable matrix is globally asymptotically stable for every supplied solution staying in the open face via Goh's Lyapunov function."
+    lean: SimplexGauge.thm_2_2_1_global_stability
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.2(2): strictly diagonally stable competition-mutualism twin systems and equilibrium/LCP correspondence for every n >= 2 (global asymptotic stability follows via thm_2_2_1_global_stability)."
+    lean: SimplexGauge.thm_2_2_2_twins
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.2(3): diagonally stable gauge slice is an open convex LMI cone for every fixed D = diag(d) > 0."
+    lean: SimplexGauge.thm_2_2_3_lmi_cone
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.3(1): completeness converse when dim ker L_F = 1 on G^perp."
+    lean: SimplexGauge.thm_2_3_1_converse
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.3(2): uniqueness of alpha in B_tilde = alpha B + 1 c^T for B not in G."
+    lean: SimplexGauge.thm_2_3_unique
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.3(2a): one matching nonzero normalized invasion sign forces alpha > 0."
+    lean: SimplexGauge.thm_2_3_2a_sign
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2.3(2b): two-matrix diagonal stability with an even-cardinality coexisting subset forces alpha > 0."
+    lean: SimplexGauge.thm_2_3_2b_even
+    module: RegistryChallenge
+    status: proved
+  - source: "Remark 2.4: rank-one example B = 1 1^T in G."
+    lean: SimplexGauge.rem_2_4_rank_one
+    module: RegistryChallenge
+    status: proved
+  - source: "Remark 2.4: odd-only diagonal-stability counterexample B = [[1,2],[0,1]] and B_tilde = -B + 1(3, 5/2)."
+    lean: SimplexGauge.rem_2_4_odd_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 2.1: exact rational check at n = 6, gamma = 1/4, alpha = 7/5."
+    lean: SimplexGauge.sec2_rational_check_n6
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1: monoculture-preserving ray alpha B + (1 - alpha) 1 k^T is injective and preserves compositions, invasion signs, and saturated equilibria on I_adm(B)."
+    lean: SimplexGauge.thm_3_1_ray
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(1): I_adm(B) contains [1, 1 + eps) when coexisting blocks are nonsingular."
+    lean: SimplexGauge.thm_3_1_1_right
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(1): I_adm(B) contains (1 - eps, 1 + eps) under nondegenerate nonsingular blocks."
+    lean: SimplexGauge.thm_3_1_1_two_sided
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1 (proof): singular example B = [[1,-1],[-1,1]] has I_adm = [1, infty)."
+    lean: SimplexGauge.thm_3_1_singular_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1(2): competitive ray I + gamma 1 1^T flips all off-diagonal signs on (1 + gamma, n(1 + gamma)/(n - 1)) with strict diagonal stability."
+    lean: SimplexGauge.thm_3_1_2_competitive
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1 (proof): non-flipping 2x2 example B = [[1,2],[2,1]] keeps off-diagonal entries 1 + alpha."
+    lean: SimplexGauge.thm_3_1_noflip_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.1 (after proof): 3x3 matrix with rows (1,-3,2), (-1,1,0), (0,-1,1) has positive diagonal, B not in G, and singleton admissible set I_adm(B) = {1}."
+    lean: SimplexGauge.thm_3_1_singleton_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2: spike-in measurement identity (3.2)."
+    lean: SimplexGauge.thm_3_2_spikein_measurement
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(1): spike-in calibration system Q_M theta = y_M and entry-sign identity under positive scaling, independent of w and w_sp (unique recovery uses thm_3_2_2_rank)."
+    lean: SimplexGauge.thm_3_2_1_calibration
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(1): unidentifiability of growth rates from equilibria."
+    lean: SimplexGauge.thm_3_2_1_rates
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(2): uniqueness of theta iff rank Q_M = n + 1 (equivalently rank P = n and y not in range P), requiring m >= n + 1."
+    lean: SimplexGauge.thm_3_2_2_rank
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(2): entry moved by ker Q_M is sign-ambiguous on the admissible fiber iff the fiber meets B_tilde_ij = 0."
+    lean: SimplexGauge.thm_3_2_2_sign_ambiguity
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(2): sign ambiguity for all off-diagonal entries of I + gamma 1 1^T under monoculture calibration."
+    lean: SimplexGauge.thm_3_2_2_comp_example
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(3): worst-case OLS error bound (3.3) with attained supremum."
+    lean: SimplexGauge.thm_3_2_3_worst_case
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(3): Gauss-Markov covariance formula (3.4)."
+    lean: SimplexGauge.thm_3_2_3_gauss_markov
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3.2(3): entrywise OLS errors and sign recovery."
+    lean: SimplexGauge.thm_3_2_3_entrywise
+    module: RegistryChallenge
+    status: proved
+  - source: "Remark 3.3: obligate cross-feeder algebraic sign identity sgn(A_ij) = -sgn(r_i) sgn(B_tilde^(w)_ij)."
+    lean: SimplexGauge.rem_3_3_obligate_sign
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 3.4: maximum-volume conditioning bound (3.5)."
+    lean: SimplexGauge.cor_3_4_maxvol
+    module: RegistryChallenge
+    status: proved
+  - source: "After Corollary 3.4: inequality chain on simplex rows yielding the absolute ceiling c_0 <= 1/sqrt(n)."
+    lean: SimplexGauge.cor_3_4_ceiling
+    module: RegistryChallenge
+    status: proved
+  - source: "After Corollary 3.4: bias-ratio collapse sigma_min -> 0 as L -> infty for n = 3, B = I_3, W = diag(L, L, 1)."
+    lean: SimplexGauge.cor_3_4_bias_collapse
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1: closed form and negativity of the residual at B_* = diag(w)."
+    lean: SimplexGauge.thm_4_1_residual
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1: no pairwise matrix fits the naive OD_600 x 16S data of B_* = diag(w) when beta_k/w_k is not constant."
+    lean: SimplexGauge.thm_4_1_diagonal
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.1: nonzero polynomial obstruction to naive pairwise fitting on a three-species block."
+    lean: SimplexGauge.thm_4_1_generic
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.2(1): covariance of the centered contrast equations under positive sequencing-bias rescaling (with biomass and optical-scattering factors eliminated) for Delta^(w) = Pi_{G^perp}(B W^{-1})."
+    lean: SimplexGauge.thm_4_2_1_invariance
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.2(2): exact held-out composition prediction from contrast-ray representatives."
+    lean: SimplexGauge.thm_4_2_2_prediction
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.2(3): positive column scaling B W^{-1} preserves every entry sign of B."
+    lean: SimplexGauge.thm_4_2_3_signs
+    module: RegistryChallenge
+    status: proved
+  - source: "Helper specification: adjoint identity for contrastAdjoint used in Theorem 4.3."
+    lean: SimplexGauge.contrastAdjoint_spec
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3: exact dual incompatibility certificate (weak duality)."
+    lean: SimplexGauge.thm_4_3_certificate
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3: primal feasibility witness in C_cmd for n >= 2."
+    lean: SimplexGauge.thm_4_3_feasible
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3: strong LP duality (4.1)-(4.2) with attained optima for n >= 2 and sigma > 0."
+    lean: SimplexGauge.thm_4_3_strong_duality
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3: Holder margin for rounded designs given an operator-error bound on G^perp under a box cap."
+    lean: SimplexGauge.thm_4_3_holder_margin
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3: C_cmd characterization and independence from B_ii > 0."
+    lean: SimplexGauge.thm_4_3_cmd_independence
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.3 (last sentence): unboxed C_cmd is invariant under bias rescaling Delta -> Delta W^{-1} up to positive scale, whereas any fixed box cap M >= 1 fails invariance for all n >= 2."
+    lean: SimplexGauge.thm_4_3_box_not_invariant
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 4.4(1): exact finite-sample Rayleigh quotient bound (4.5) given supplied contrast orthogonality d^T u*_a = 0 and any whitening W with W^T D_perp W = I."
+    lean: SimplexGauge.thm_4_4_1_rayleigh
+    module: RegistryChallenge
+    status: proved

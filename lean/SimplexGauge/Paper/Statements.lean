@@ -28,6 +28,7 @@ public import SimplexGauge.Proofs.Rayleigh
 public import SimplexGauge.Proofs.Calibration
 public import SimplexGauge.Proofs.DualityGenericity
 public import SimplexGauge.Proofs.Lyapunov
+import SimplexGauge.Proofs.TwoExamples
 
 /-!
 # Paper statements for "Relative Abundances and Monocultures Cannot Distinguish Globally Stable
@@ -334,6 +335,13 @@ theorem thm_3_1_noflip_example (α : ℝ) (hα : 0 < α) :
       0 < 1 + α :=
   thm_3_1_noflip_example_proof α hα
 
+/-- Theorem 3.1, singleton admissible set: for `B` with rows `(1, -3, 2)`, `(-1, 1, 0)`,
+`(0, -1, 1)`, `B` has positive diagonal, `B ∉ 𝒢`, and `I_adm(B) = {1}`. -/
+theorem thm_3_1_singleton_example :
+    let B : Matrix (Fin 3) (Fin 3) ℝ := !![1, -3, 2; -1, 1, 0; 0, -1, 1]
+    (∀ i, 0 < B i i) ∧ ¬ IsGauge B ∧ admSet B = {1} :=
+  thm_3_1_singleton_example_proof
+
 /-- Theorem 3.2, spike-in measurement (3.2): with read counts proportional to
 `w_j x_j` and `w_sp x_sp` (common positive factor `κ`), `N̂_sp(S) = x_sp ∑_{j ∈ S} R_j / R_sp`
 equals `N_obs(S) / w_sp`. -/
@@ -611,12 +619,13 @@ theorem thm_4_3_strong_duality (hn : 2 ≤ n) (F : Finset (Finset (Fin n)))
 
 /-- Theorem 4.3, the Hölder margin: if `(λ*, ν*)` is a dual certificate for a rounded
 design `p̃` with tolerances `σ_ℚ ≥ σ`, and `|(ℒ Δ - ℒ̃ Δ)_{S,i}| ≤ M_box L` whenever
-`‖Δ‖_∞ ≤ M_box` (`L` bounds `‖ℒ - ℒ̃‖_{∞→∞}`), then every `Δ ∈ 𝒞_cmd` with `‖Δ‖_∞ ≤ M_box` feasible
-for the unrounded design at level `t` has `t ≥ 𝟏ᵀ ν* - M_box L ‖λ*‖₁`. -/
+`Δ ∈ 𝒢^⊥` and `‖Δ‖_∞ ≤ M_box` (`L` bounds `‖ℒ - ℒ̃‖_{∞→∞}` on `𝒢^⊥`), then every `Δ ∈ 𝒞_cmd`
+with `‖Δ‖_∞ ≤ M_box` feasible for the unrounded design at level `t` has
+`t ≥ 𝟏ᵀ ν* - M_box L ‖λ*‖₁`. -/
 theorem thm_4_3_holder_margin (F : Finset (Finset (Fin n))) (p pt σ σQ : Finset (Fin n) → Fin n → ℝ)
     (hσQ : ∀ S i, σ S i ≤ σQ S i) (lam : Finset (Fin n) → Fin n → ℝ) (ν : Fin n → ℝ)
     (hdual : DualFeasible F pt σQ lam ν) (Mbox L : ℝ)
-    (hL : ∀ Δ : Matrix (Fin n) (Fin n) ℝ, (∀ a b, |Δ a b| ≤ Mbox) →
+    (hL : ∀ Δ : Matrix (Fin n) (Fin n) ℝ, InGaugePerp Δ → (∀ a b, |Δ a b| ≤ Mbox) →
       ∀ S ∈ F, 2 ≤ S.card → ∀ i ∈ S,
         |contrastEntry S (p S) Δ i - contrastEntry S (pt S) Δ i| ≤ Mbox * L)
     (Δ : Matrix (Fin n) (Fin n) ℝ) (hbox : ∀ a b, |Δ a b| ≤ Mbox) (t : ℝ)
@@ -633,6 +642,23 @@ theorem thm_4_3_cmd_independence (B : Matrix (Fin n) (Fin n) ℝ) :
       (∀ i, 0 < !![(1 : ℝ), 0; 5, 1] i i) ∧ projPerp !![(1 : ℝ), 0; 5, 1] 0 0 = -2 ∧
       projPerp !![(-1 : ℝ), 0; -3, 1] 0 0 = 1 ∧ !![(-1 : ℝ), 0; -3, 1] 0 0 = -1 :=
   thm_4_3_cmd_independence_proof B
+
+/-- Theorem 4.3, last sentence: up to positive scaling, the unboxed cone `𝒞_cmd` is invariant
+under every positive rescaling `Δ ↦ Δ W⁻¹`, whereas for every `n ≥ 2` and every fixed box cap
+`M ≥ 1`, there exist `Δ ∈ 𝒞_cmd` with `|Δ_ab| ≤ M` and positive `w` such that no `s > 0` brings
+`s Δ W⁻¹` back into `𝒞_cmd` under the box cap `M`. -/
+theorem thm_4_3_box_not_invariant :
+    (∀ {n : ℕ} (Δ : Matrix (Fin n) (Fin n) ℝ) (w : Fin n → ℝ),
+      InGaugePerp Δ → (∀ i, 1 ≤ Δ i i) → (∀ i, 0 < w i) →
+      ∃ s : ℝ, 0 < s ∧ InGaugePerp (s • biasMatrix Δ w) ∧
+        ∀ i, 1 ≤ (s • biasMatrix Δ w) i i) ∧
+    (∀ {n : ℕ}, 2 ≤ n → ∀ M : ℝ, 1 ≤ M →
+      ∃ (Δ : Matrix (Fin n) (Fin n) ℝ) (w : Fin n → ℝ),
+        InGaugePerp Δ ∧ (∀ i, 1 ≤ Δ i i) ∧ (∀ a b, |Δ a b| ≤ M) ∧ (∀ i, 0 < w i) ∧
+        ¬ ∃ s : ℝ, 0 < s ∧ InGaugePerp (s • biasMatrix Δ w) ∧
+          (∀ i, 1 ≤ (s • biasMatrix Δ w) i i) ∧
+          (∀ a b, |(s • biasMatrix Δ w) a b| ≤ M)) :=
+  thm_4_3_box_not_invariant_proof
 
 /-- Theorem 4.4(1) (4.5): for a pair contrast `d_ik ∉ span{𝟏}` with
 `d_ikᵀ u*_a = 0` (pairwise gLV, Theorem 4.2(1)), replicate halves `u_a⁽ʰ⁾ = u*_a + η_a⁽ʰ⁾` with

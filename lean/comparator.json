@@ -1,7 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "SimplexGauge",
-  "definition_names": [],
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
   "theorem_names": [
     "SimplexGauge.setup_normalized",
     "SimplexGauge.setup_projection",
@@ -28,6 +27,7 @@
     "SimplexGauge.thm_3_1_singular_example",
     "SimplexGauge.thm_3_1_2_competitive",
     "SimplexGauge.thm_3_1_noflip_example",
+    "SimplexGauge.thm_3_1_singleton_example",
     "SimplexGauge.thm_3_2_spikein_measurement",
     "SimplexGauge.thm_3_2_1_calibration",
     "SimplexGauge.thm_3_2_1_rates",
@@ -53,12 +53,13 @@
     "SimplexGauge.thm_4_3_strong_duality",
     "SimplexGauge.thm_4_3_holder_margin",
     "SimplexGauge.thm_4_3_cmd_independence",
+    "SimplexGauge.thm_4_3_box_not_invariant",
     "SimplexGauge.thm_4_4_1_rayleigh"
   ],
+  "definition_names": [],
   "permitted_axioms": [
     "propext",
     "Classical.choice",
     "Quot.sound"
-  ],
-  "enable_nanoda": true
+  ]
 }
